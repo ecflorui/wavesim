@@ -9,3 +9,11 @@ __pycache__/
 *.so
 test_hybrid
 !docs/img/*.png
+
+# Local LS6 outputs and profiler traces
+/results/
+/WaveSim-Evidence.tar.gz
+/wave-cpu-*.log
+*.qdrep
+*.nsys-rep
+*.ncu-rep
