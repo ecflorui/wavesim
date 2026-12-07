@@ -1,12 +1,26 @@
 # Wave Sim — ECE 379K
 
-GPU-accelerated 3D wave simulator. See the week plan for the full contract.
+WaveSim models sound propagation in a 3D box. The main runner supports serial CPU, CUDA and hybrid CPU–GPU execution. The separate threaded CPU benchmark uses the same update equations.
+
+## Final report results
+
+Lonestar6, 128³ cells, 1,000 steps, centered Ricker pulse, snapshots off. Times are medians of three fresh processes including initialization and final field retrieval, excluding file output. Speedups use the serial solver on the same node.
+
+| Run | Node | Serial | Comparison | Speedup |
+|---|---|---:|---:|---:|
+| GPU, job 3645305 | c301-001, A100 PCIe 40 GB | 2,829.74 ms | 525.99 ms | 5.38× |
+| Hybrid, two CPU layers, job 3645305 | c301-001 | 2,829.74 ms | 568.33 ms | 4.98× |
+| 32 CPU workers, job 3644398 | c308-008, EPYC 7763 | 3,056.28 ms | 185.48 ms | 16.48× |
+
+The December 5 GPU sweep passed all 27 field comparisons with maximum relative L2 error 2.58 × 10⁻⁶. The 32 × 4 × 4 block reduced median stepping time from 46.04 to 32.53 ms compared with 8 × 8 × 8. The separate barrier experiment (job 3645304) measured 34.05% of worker time at the barrier with 32 workers. The November 26 result of 5.7× in docs/RESULTS.md is an earlier run on c301-004.
+
+## Team responsibilities
 
 | Piece | Owner | Files |
 |---|---|---|
 | CPU reference, hybrid split, live view | Krish | `include/physics.hpp`, `src/cpu_solver.cpp`, `include/hybrid.hpp`, `src/hybrid_solver.cpp`, `src/gpu_slab.cu`, `src/live_api.cpp`, `tools/test_cpu.cpp`, `tools/test_hybrid.cpp`, `tools/check_cpu.sh`, `tools/run_results.py`, `tools/results.slurm`, `tools/live_gui.*`, `docs/PHYSICS.md`, `docs/CPU.md` |
-| Config | Rishik | `include/config.hpp`, `src/config.cpp`, `configs/`, `tools/plot_slice.py` |
-| GPU | Connor | `src/gpu_solver.cu` (shares `include/solver.hpp` with Krish) |
+| Configuration and plotting | Rishik | `include/config.hpp`, `src/config.cpp`, `configs/`, `tools/plot_slice.py` |
+| CUDA, LS6 benchmark integration and report figures | Connor | `src/gpu_solver.cu` (shares `include/solver.hpp` with Krish), `cpu_bench/`, `tacc/`, `tools/report_figures.py` |
 | Runner + tests | Venthan | `include/output.hpp`, `src/main.cpp`, `src/output.cpp`, `tools/compare.py`, `tools/bench.sh` |
 
 ![Live view](docs/img/gui-one-pulse-view.png)
@@ -35,13 +49,7 @@ or from a login node: `mkdir -p out/results && sbatch tools/results.slurm`.
 Example configs live in `configs/`: `tiny_33`, `one_source_64`, `two_source_64`,
 `bench_128`, `sine_64`, and `bad_cfl` (deliberately rejected).
 
-Status of each piece: [docs/CPU.md](docs/CPU.md) (CPU baseline),
-[docs/TESTING.md](docs/TESTING.md) and [docs/RESULTS.md](docs/RESULTS.md) (runner, benchmark).
-The CUDA baseline is in `src/gpu_solver.cu`; build it with `make gpu` on a CUDA
-machine. [docs/GPU.md](docs/GPU.md) documents Connor's standalone A100 checks,
-recorded timings, and the remaining integrated CPU/GPU benchmarks.
-`src/gpu_stub.cpp` is used only for CPU-only builds. `tools/plot_slice.py` is a
-placeholder for Rishik's version with the same interface.
+The [CPU notes](docs/CPU.md), [CUDA notes](docs/GPU.md), [test guide](docs/TESTING.md) and [earlier results](docs/RESULTS.md) document development milestones. The slice plotter uses NumPy, Matplotlib and Pillow for images and GIFs. The report figures use only Python’s standard library.
 
 ## Reproduce the final report benchmarks
 
@@ -50,12 +58,15 @@ Run from the project root. The CPU scaling job and the two follow-up jobs are in
 
 ```bash
 export TACC_ACCOUNT=YOUR_ALLOCATION
+make clean && make check
 sbatch -A "$TACC_ACCOUNT" cpu_bench/ls6.slurm
 bash submit.sh
 squeue -u "$USER"
 ```
 
-After all three jobs finish, check the CPU and GPU COMPLETE markers and status logs.
+Run the historical suite separately with `mkdir -p out/results && sbatch -A "$TACC_ACCOUNT" tools/results.slurm` to reproduce the reference validation and layer sweep. This updates docs/RESULTS.md in place. Wait for the other GPU job to finish before running it in the same checkout.
+
+After all three final-report jobs finish, check the CPU and GPU COMPLETE markers and status logs.
 Choose the directories for one full run of each suite. In a fresh checkout:
 
 ```bash
