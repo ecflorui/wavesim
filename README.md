@@ -42,3 +42,29 @@ machine. [docs/GPU.md](docs/GPU.md) documents Connor's standalone A100 checks,
 recorded timings, and the remaining integrated CPU/GPU benchmarks.
 `src/gpu_stub.cpp` is used only for CPU-only builds. `tools/plot_slice.py` is a
 placeholder for Rishik's version with the same interface.
+
+## Reproduce the final report benchmarks
+
+Use a fresh checkout on Lonestar6 with GCC 9+, Python 3.9 and your own TACC allocation.
+Run from the project root. The CPU scaling job and the two follow-up jobs are independent.
+
+```bash
+export TACC_ACCOUNT=YOUR_ALLOCATION
+sbatch -A "$TACC_ACCOUNT" cpu_bench/ls6.slurm
+bash submit.sh
+squeue -u "$USER"
+```
+
+After all three jobs finish, check the CPU and GPU COMPLETE markers and status logs.
+Choose the directories for one full run of each suite. In a fresh checkout:
+
+```bash
+bash collect.sh
+python3 tools/report_figures.py out/cpu-*/ results/gpu-*/
+```
+
+The standard-library script writes three SVGs to out/figures. Use explicit paths if
+multiple jobs exist. Keep the CPU sweep directory and wave-cpu log separately
+from WaveSim-Evidence.tar.gz, which contains only the two follow-up jobs.
+See [CPU scaling](cpu_bench/README.md) and [profiling](RUN-FIRST.md) for methods,
+sanitizer coverage, profiling requirements and failure handling.
