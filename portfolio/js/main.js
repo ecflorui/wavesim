@@ -8,7 +8,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const IDS = S.pins.map(p => p[0]);
-let live = null;
+let live = null, anims = [];
 
 /* ------------------------------------------------------------ static bits */
 $('#cap').innerHTML = S.caption;
@@ -85,6 +85,7 @@ function theme(t, quiet) {
   $$('.themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   if (gl) Chip.setTheme(t, quiet);
   if (live) live.recolor();
+  anims.forEach(a => a.recolor());
 }
 $$('.themes button').forEach(b => b.addEventListener('click', () => theme(b.dataset.t)));
 
@@ -94,21 +95,22 @@ function frame(f, num) {
   const cap = `<figcaption><b>Fig. ${num}.</b>${f.caption || ''}</figcaption>`;
   if (f.type === 'embed') {
     const url = f.src.replace('/embed/', '/shorts/');
-    return `<figure${cls}><a class="frame watch" href="${esc(url)}" target="_blank" rel="noopener" style="--r:${esc(f.ratio || '16/9')}">
+    return `<figure${cls}><a class="frame watch${f.poster ? ' poster' : ''}" href="${esc(url)}" target="_blank" rel="noopener" style="--r:${esc(f.ratio || '16/9')}${f.poster ? `;background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url('${esc(f.poster)}')` : ''}">
       <span class="play" aria-hidden="true"></span><span class="wl">Watch on YouTube ↗</span></a>${cap}</figure>`;
   }
   const isV = f.type === 'video' || /\.(mp4|webm)$/i.test(f.src);
-  return `<figure${cls}><div class="frame${f.pixel ? ' px' : ''}" data-src="${esc(f.src)}" data-v="${isV ? 1 : ''}" ${f.ratio ? `data-fixed style="--r:${esc(f.ratio)}"` : ''}>
+  return `<figure${cls}><div class="frame${f.pixel ? ' px' : ''}${f.plate ? ' plate' : ''}" data-src="${esc(f.src)}" data-v="${isV ? 1 : ''}" ${f.controls ? 'data-controls' : ''} ${f.poster ? `data-poster="${esc(f.poster)}"` : ''} ${f.ratio ? `data-fixed style="--r:${esc(f.ratio)}"` : ''}>
     <div class="ph"><div>${isV ? 'Video' : 'Image'} to be added<code>${esc(f.src)}</code></div></div></div>${cap}</figure>`;
 }
 function hydrate(scope) {
   for (const f of $$('.frame[data-src]', scope)) {
     const src = f.dataset.src;
     if (f.dataset.v) {
-      const v = document.createElement('video');
-      Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: !RM, controls: RM, preload: 'metadata' });
+      const v = document.createElement('video'), ctl = 'controls' in f.dataset;
+      Object.assign(v, { muted: true, loop: !ctl, playsInline: true, autoplay: !RM && !ctl, controls: RM || ctl, preload: 'metadata' });
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      v.addEventListener('loadeddata', () => { f.innerHTML = ''; f.append(v); if (!RM) v.play().catch(() => {}); }, { once: true });
+      if (f.dataset.poster) v.poster = f.dataset.poster;
+      v.addEventListener('loadedmetadata', () => { f.innerHTML = ''; f.append(v); if (!RM && !ctl) v.play().catch(() => {}); }, { once: true });
       v.src = src;
     } else {
       const i = new Image(); i.alt = ''; i.decoding = 'async';
@@ -131,7 +133,7 @@ function zoom(f) {
   $('img', lb).src = img.src;
   const cap = f.parentElement.querySelector('figcaption');
   $('p', lb).innerHTML = cap ? cap.innerHTML : '';
-  lb.classList.toggle('px', f.classList.contains('px'));
+  lb.classList.toggle('px', f.classList.contains('px')); lb.classList.toggle('plate', f.classList.contains('plate'));
   lb.classList.add('on'); lb.focus();
 }
 const unzoom = () => lb.classList.remove('on');
@@ -148,24 +150,48 @@ const tableHTML = (tb, n, wrap) => {
 const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const meta = (l, r) => `<div class="meta"><em>${l}</em><span>${r}</span></div>`;
 
-/* a small bar chart, typeset like a paper figure (one series, so no legend) */
+/* small charts, typeset like paper figures. One series each, so no legend; values are labelled directly. */
+function niceStep(range, want) { const raw = range / want, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+const fmtN = v => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : String(+v.toFixed(2));
 function chart(c, num) {
-  const W = 640, H = 300, L = 54, R = 16, T = 26, B = 40, n = c.data.length;
-  const max = Math.max(...c.data.map(d => d[1])), top = Math.ceil(max / 10) * 10;
-  const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - R) / n, w = Math.min(64, bw * .5);
-  let g = '';
-  for (let t = 0; t <= top; t += 10) g += `<line class="gr" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="tk" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}${c.unit}</text>`;
-  if (c.ref) g += `<line class="ref" x1="${L}" x2="${W - R}" y1="${y(c.ref)}" y2="${y(c.ref)}"/>`;
-  c.data.forEach(([lab, v], i) => {
-    const cx = L + bw * (i + .5), yy = y(v), h = Math.max(1.5, H - B - yy), r = Math.min(4, h / 2);
-    const d = `M${cx - w / 2} ${H - B}V${yy + r}q0 ${-r} ${r} ${-r}H${cx + w / 2 - r}q${r} 0 ${r} ${r}V${H - B}Z`;
-    g += `<g class="bar"><title>${lab}: ${v}${c.unit}</title><rect x="${cx - bw / 2}" y="${T}" width="${bw}" height="${H - B - T}" fill="transparent"/><path d="${d}"/>
-      <text class="vl" x="${cx}" y="${yy - 7}" text-anchor="middle">${v}${c.unit}</text><text class="tk" x="${cx}" y="${H - B + 22}" text-anchor="middle">${lab}</text></g>`;
-  });
-  g += `<line class="ax" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
-  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.caption.replace(/<[^>]+>/g, ''))}">${g}</svg>
-    <figcaption><b>Fig. ${num}.</b>${c.caption}${c.ref ? `. The dashed line marks break-even (${c.ref}${c.unit}).` : ''}</figcaption></figure>`;
+  const u = c.unit || '', lab = v => (c.signed && v > 0 ? '+' : '') + fmtN(v).replace('-', '−') + u;
+  const capTxt = `<figcaption><b>Fig. ${num}.</b>${c.caption}${c.ref ? `. The dashed line marks break-even (${c.ref}${u})` : ''}.</figcaption>`;
+  const aria = esc(c.caption.replace(/<[^>]+>/g, ''));
+  let g = '', W, H;
+  if (c.kind === 'hbar') {
+    const n = c.data.length, row = 34, L = 210, R = 74, T = 8, B = 30; W = 640; H = T + B + n * row;
+    const lo = Math.min(0, ...c.data.map(d => d[1])), hi = Math.max(0, ...c.data.map(d => d[1]));
+    const st = niceStep(hi - lo, 5), a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st;
+    const x = v => L + (W - L - R) * (v - a) / (b - a), x0 = x(0);
+    for (let t = a; t <= b + 1e-9; t += st) g += `<line class="gr" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}"/><text class="tk" x="${x(t)}" y="${H - B + 20}" text-anchor="middle">${lab(+t.toFixed(6))}</text>`;
+    c.data.forEach(([l, v], i) => {
+      const yc = T + row * (i + .5), h = 16, xa = Math.min(x0, x(v)), w = Math.max(2, Math.abs(x(v) - x0)), r = Math.min(3, w / 2);
+      const d = v >= 0 ? `M${xa} ${yc - h / 2}H${xa + w - r}q${r} 0 ${r} ${r}V${yc + h / 2 - r}q0 ${r} ${-r} ${r}H${xa}Z`
+                       : `M${xa + w} ${yc - h / 2}H${xa + r}q${-r} 0 ${-r} ${r}V${yc + h / 2 - r}q0 ${r} ${r} ${r}H${xa + w}Z`;
+      const lw = lab(v).length * 8.5, flip = v < 0 && xa - 7 - lw < L - 4;
+      const vx = v >= 0 || flip ? (v >= 0 ? xa + w : x0) + 7 : xa - 7, va = v >= 0 || flip ? 'start' : 'end';
+      g += `<g class="bar"><title>${esc(l)}: ${lab(v)}</title><rect x="0" y="${yc - row / 2}" width="${W}" height="${row}" fill="transparent"/><path d="${d}"/>
+        <text class="tk lb" x="${L - 12}" y="${yc + 5}" text-anchor="end">${l}</text>
+        <text class="vl" x="${vx}" y="${yc + 5}" text-anchor="${va}">${lab(v)}</text></g>`;
+    });
+    g += `<line class="ax" x1="${x0}" x2="${x0}" y1="${T}" y2="${H - B}"/>`;
+  } else {
+    const n = c.data.length, L = 54, R = 16, T = 26, B = 40; W = 640; H = 300;
+    const max = c.max || Math.max(...c.data.map(d => d[1])), st = niceStep(max, 4), top = Math.ceil(max / st) * st;
+    const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - R) / n, w = Math.min(64, bw * .5);
+    for (let t = 0; t <= top + 1e-9; t += st) g += `<line class="gr" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="tk" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${fmtN(t)}${u}</text>`;
+    if (c.ref) g += `<line class="ref" x1="${L}" x2="${W - R}" y1="${y(c.ref)}" y2="${y(c.ref)}"/>`;
+    c.data.forEach(([l, v], i) => {
+      const cx = L + bw * (i + .5), yy = y(v), h = Math.max(1.5, H - B - yy), r = Math.min(4, h / 2);
+      const d = `M${cx - w / 2} ${H - B}V${yy + r}q0 ${-r} ${r} ${-r}H${cx + w / 2 - r}q${r} 0 ${r} ${r}V${H - B}Z`;
+      g += `<g class="bar"><title>${esc(l)}: ${lab(v)}</title><rect x="${cx - bw / 2}" y="${T}" width="${bw}" height="${H - B - T}" fill="transparent"/><path d="${d}"/>
+        <text class="vl" x="${cx}" y="${yy - 7}" text-anchor="middle">${lab(v)}</text><text class="tk" x="${cx}" y="${H - B + 22}" text-anchor="middle">${l}</text></g>`;
+    });
+    g += `<line class="ax" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
+  }
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${g}</svg>${capTxt}</figure>`;
 }
+
 
 const LIVE = (fig, eqn) => `<figure class="live"><div class="frame"><canvas id="live" aria-label="Interactive wave simulation"></canvas></div>
   <div class="ctl" role="group" aria-label="Initial condition"><button type="button" data-p="two" aria-pressed="true">Two sources</button><button type="button" data-p="slit" aria-pressed="false">Double slit</button><button type="button" data-p="free" aria-pressed="false">Free field</button><button type="button" data-p="reset">Reset</button></div>
@@ -178,6 +204,22 @@ function render(id, pid) {
   let fig = 1, tab = 0, eqn = 0, h = '';
   const F = f => frame(f, ++fig), Tb = (t, w) => tableHTML(t, ++tab, w);
   const sub = (k, t) => `<h2><span class="no">${k}</span>${t}</h2>`;
+  const blocks = (list, num) => {
+    let s = 0, o = '';
+    for (const b of list) {
+      if (b.h) o += `<h3><span class="no">${num}.${++s}</span>${b.h}</h3>`;
+      else if (b.p) o += `<p>${b.p}</p>`;
+      else if (b.list) o += `<ul>${b.list.map(x => `<li>${x}</li>`).join('')}</ul>`;
+      else if (b.table) o += Tb(b.table, b.wrap);
+      else if (b.figs) o += figs(b.figs);
+      else if (b.eq) o += `<div class="eq"><span class="m">${b.eq}</span><span>(${++eqn})</span></div>`;
+      else if (b.chart) o += chart(b.chart, ++fig);
+      else if (b.live) o += LIVE(++fig, eqn);
+      else if (b.anim) o += `<figure class="anim"><div class="frame an-${b.anim}" data-anim="${b.anim}"></div><figcaption><b>Fig. ${++fig}.</b>${b.caption}</figcaption></figure>`;
+      else if (b.flow) o += `<ol class="flow">${b.flow.map((x, i) => `<li style="--k:${i}">${x}</li>`).join('')}</ol>`;
+    }
+    return o;
+  };
   const figs = fs => `<div class="figs${fs.length === 3 ? ' three' : ''}">${fs.map(F).join('')}</div>`;
 
   if (PAGED(id)) {
@@ -197,16 +239,7 @@ function render(id, pid) {
     h += `<h1 class="pt"><span class="no">${num}</span>${p.title}</h1>`;
     h += p.role ? meta(p.role, `${p.where} · ${p.when}`) : `<div class="meta"><span>${p.meta}</span></div>`;
     h += `<p class="abstract"><b>Abstract</b>—${p.abstract}</p>`;
-    for (const b of p.body) {
-      if (b.h) h += `<h3><span class="no">${num}.${++s}</span>${b.h}</h3>`;
-      else if (b.p) h += `<p>${b.p}</p>`;
-      else if (b.list) h += list(b.list);
-      else if (b.table) h += Tb(b.table, b.wrap);
-      else if (b.figs) h += figs(b.figs);
-      else if (b.eq) h += `<div class="eq"><span class="m">${b.eq}</span><span>(${++eqn})</span></div>`;
-      else if (b.chart) h += chart(b.chart, ++fig);
-      else if (b.live) h += LIVE(++fig, eqn);
-    }
+    h += blocks(p.body, num);
     if (p.links && p.links.length) h += `<p class="links">${p.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</p>`;
     const prev = k > 0 ? `<a href="#${id}-${pages[k - 1].id}">← ${n}.${k}&ensp;${pages[k - 1].short}</a>` : `<a href="#${id}">← ${n}&ensp;Contents</a>`;
     const next = k < pages.length - 1 ? `<a href="#${id}-${pages[k + 1].id}">${n}.${k + 2}&ensp;${pages[k + 1].short} →</a>`
@@ -230,9 +263,9 @@ function render(id, pid) {
   }
   if (id === 'research') {
     const r = D.research;
-    h += sub(`${n}.1`, r.org) + meta(r.role, `${r.where} · ${r.when}`) + list(r.items);
-    if (r.figures) h += figs(r.figures);
-    h += sub(`${n}.2`, 'Publications') + `<ol class="refs">${r.publications.map((p, i) => `<li><span>[${i + 1}]</span><span>${p}</span></li>`).join('')}</ol>`;
+    h += meta(r.role + ', ' + r.org, `${r.where} · ${r.when}`) + `<p class="abstract"><b>Abstract</b>—${r.abstract}</p>`;
+    h += blocks(r.body, String(n));
+    h += `<h3><span class="no">${n}.${r.body.filter(b => b.h).length + 1}</span>Publications</h3>` + `<ol class="refs">${r.publications.map((p, i) => `<li><span>[${i + 1}]</span><span>${p}</span></li>`).join('')}</ol>`;
   }
   if (id === 'skills') {
     h += `<p>Tools and methods I have used in coursework, research and industry.</p>`;
@@ -255,6 +288,7 @@ const sheet = $('#sheet'), paper = $('#paper');
 let current = null, currentKey = null;
 function open(id, pid) {
   if (live) { live.stop(); live = null; }
+  anims.forEach(a => a.stop()); anims = [];
   const key = id + '-' + (pid || ''), same = current === id;
   current = id; currentKey = key;
   const n = IDS.indexOf(id);
@@ -270,6 +304,7 @@ function open(id, pid) {
   if (gl) Chip.select(n);
   setHover(-1);
   const lc = $('#live', paper); if (lc) live = wave(lc);
+  if (window.ANIM) anims = $$('[data-anim]', paper).map(e => ANIM[e.dataset.anim] ? ANIM[e.dataset.anim](e) : null).filter(Boolean);
   const m = $('#mail', paper);
   if (m) m.addEventListener('click', async () => { try { await navigator.clipboard.writeText(S.email); toast('Copied to clipboard'); } catch (e) { toast(S.email); } });
   setTimeout(() => sheet.focus({ preventScroll: true }), 50);
@@ -278,7 +313,7 @@ function close() {
   current = currentKey = null;
   body.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
   if (gl) Chip.select(-1);
-  setTimeout(() => { if (!current && live) { live.stop(); live = null; } }, 900);
+  setTimeout(() => { if (!current) { if (live) { live.stop(); live = null; } anims.forEach(a => a.stop()); anims = []; } }, 900);
   layout();
 }
 function parse() {

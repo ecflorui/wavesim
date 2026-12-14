@@ -29,7 +29,7 @@ window.SITE = {
   pins: [
     ["about", "About", "abstract & coursework"],
     ["experience", "Experience", "Longhorn Silicon · Cadence"],
-    ["research", "Research", "wireless & GPU systems"],
+    ["research", "Research", "AI-native 5G · GPU tools"],
     ["projects", "Projects", "silicon, simulators, CUDA"],
     ["skills", "Skills", "tools & languages"],
     ["contact", "Contact", "correspondence"]
@@ -58,14 +58,17 @@ window.SITE = {
           ["ECE 312H", "Software Design &amp; Implementation I (Honors)", "Spring 2025"],
           ["ECE 316", "Digital Logic Design", "Fall 2025"],
           ["ECE 438", "Fundamentals of Electronic Circuits I Laboratory", "Fall 2025"],
-          ["ECE", "Computer Architecture", "2026"],
-          ["ECE", "Digital System Design with Verilog HDL (lab)", "2026"],
+          ["ECE 460N", "Computer Architecture", "Spring 2026"],
+          ["ECE 460M", "Digital System Design Using HDLs", "Spring 2026"],
+          ["ECE 422C", "Software Design &amp; Implementation II", "Spring 2026"],
+          ["ECE 313", "Linear Systems and Signals", "Fall 2026"],
           ["ECE 379K", "Multithreaded Programming, Architecture &amp; Tools", "Fall 2026"],
-          ["ECE 460R", "VLSI Laboratory", "Fall 2026"],
+          ["ECE 460R", "Introduction to VLSI Design", "Fall 2026"],
           "Mathematics",
           ["M 408D", "Sequences, Series &amp; Multivariable Calculus", "Fall 2024"],
           ["M 427J", "Differential Equations with Linear Algebra", "Spring 2025"],
-          ["M 340L", "Matrices and Matrix Calculations", "Fall 2025"]
+          ["M 340L", "Matrices and Matrix Calculations", "Fall 2025"],
+          ["M 325K", "Discrete Mathematics", "Spring 2026"]
         ]
       }
     },
@@ -86,7 +89,7 @@ window.SITE = {
           body: [
             { h: "What scan insertion is" },
             { p: "Muxed scan puts a 2-to-1 multiplexer in front of each flip-flop. In functional mode the flop loads its normal data; with <code>scan_en</code> high it loads the previous flop’s output instead, so every register on the die links into long shift registers. A tester shifts a pattern in, pulses the clock once to capture the logic’s response, and shifts the result out. Automatic test-pattern generation (ATPG) uses this to find manufacturing defects." },
-            { figs: [{ src: "assets/img/dft-chain.jpg", caption: "A scan chain. Each scan flop takes SI from the previous flop when SE = 1, or D from functional logic when SE = 0.", wide: true }] },
+            { anim: "scan", caption: "A scan chain in motion. With SE = 1 each clock shifts the test pattern one flop down the chain; one clock with SE = 0 captures the logic’s response into every flop; then the response shifts out while the next pattern shifts in." },
 
             { h: "What I did" },
             { list: [
@@ -95,10 +98,18 @@ window.SITE = {
               "Stitched 92,325 flops into 8 chains with zero DFT rule violations, and wrote Python and Tcl scripts to pull placement density, utilization change and chain routes out of the tools for review.",
               "Quantified the cost against the golden (no-DFT) design and wrote it up for the team’s design review, along with the open items: a scan pin plan on shared GPIOs, place-and-route on the DFT netlist, IR re-analysis and ATPG."
             ] },
-            { figs: [
-              { src: "assets/img/dft-coverage.jpg", caption: "Share of flip-flops passing Genus DFT rules, per run. Run 1 had clock-gate test-enables tied off; runs 2 and 3 drive them from <code>scan_en</code>." },
-              { src: "assets/img/dft-chains.jpg", caption: "Flops per chain, equal to shift cycles per pattern: five balanced 18,109-flop chains on the core clock plus three short chains on other clock domains." }
-            ] },
+            { chart: {
+              kind: "bar",
+              caption: "Share of flip-flops that are scannable after mapping, per run. Run 1 had the clock gates’ test enable tied off; later runs drive it from <code>scan_en</code>",
+              unit: "%",
+              max: 100,
+              data: [["Run 1 (synthesis)", 0.5], ["Run 2 (synthesis)", 100], ["Physical synthesis", 100]]
+            } },
+            { chart: {
+              kind: "hbar",
+              caption: "Flops per scan chain, which is also the shift cycles per test pattern. Five balanced chains carry the core clock; three short chains serve other clock domains",
+              data: [["chain 0 · core clock", 18109], ["chain 4 · core clock", 18109], ["chain 5 · core clock", 18109], ["chain 6 · core clock", 18109], ["chain 7 · core clock", 18109], ["chain 3 · host clock", 1538], ["chain 2 · JTAG rise", 241], ["chain 1 · JTAG fall", 1]]
+            } },
 
             { h: "Results" },
             { table: {
@@ -117,10 +128,15 @@ window.SITE = {
             } },
             { p: "Scan went in clean and timing did not move. The cost is about 6% area, mostly in register-heavy blocks such as the matrix-engine register files, and about 12% estimated power, which matters most because power integrity was already the design’s tightest margin. Congestion rose slightly and evenly with no new hotspot. Because Genus already orders chains by placement (11–18&thinsp;µm between neighbouring flops, about 1.5&thinsp;m of scan wire in total), later chain reordering has little left to recover." },
             { figs: [
-              { src: "assets/img/dft-die.jpg", caption: "All eight scan chains drawn on the placed die. Each long chain snakes through two to five regions of the core." },
-              { src: "assets/img/dft-util.jpg", caption: "Placement utilization, DFT minus golden. The extra area is spread across the core rather than piling up in one place." },
-              { src: "assets/img/dft-blocks.jpg", caption: "Cell-area growth by block. Register-heavy blocks grow most; logic-heavy blocks barely change.", wide: true }
+              { src: "assets/img/dft-die.jpg", caption: "All eight scan chains drawn on the placed die. Each long chain snakes through two to five regions of the core.", plate: true },
+              { src: "assets/img/dft-util.jpg", caption: "Placement utilization, DFT minus golden. The extra area is spread across the core rather than piling up in one place.", plate: true }
             ] },
+            { chart: {
+              kind: "hbar",
+              caption: "Cell-area growth from scan, by block. Register-heavy blocks grow most; logic-heavy blocks barely change",
+              unit: "%",
+              data: [["matrix-engine registers", 21.6], ["processing-element array", 11.6], ["matrix engine", 10.4], ["vector back end", 7.4], ["vector divider", 5.2], ["vector dispatch", 1.2], ["vector permute / reduce", 0.8]]
+            } },
             { p: "<em>Context.</em> The CoralNPU RTL, the wrapper and the rest of the implementation flow are the work of the wider team; this page covers only the DFT work." }
           ],
           links: []
@@ -128,34 +144,52 @@ window.SITE = {
         {
           id: "cadence",
           short: "Cadence",
-          title: "Cadence Design Systems",
+          title: "Cadence Design Systems: RTL to GDSII",
           role: "Digital IC Design Intern",
           where: "San Jose, CA",
           when: "May – Aug. 2026",
           abstract:
-            "A summer taking two designs from RTL to a signed-off layout on the SkyWater 130&thinsp;nm PDK with Cadence’s digital flow: a mixed-signal SoC with analog hard macros, and the 15K-instance CV32E40S RISC-V core.",
+            "A summer on the digital team taking designs from RTL to a signed-off layout with Cadence’s digital implementation flow on the SkyWater 130&thinsp;nm PDK: first a mixed-signal SoC with analog hard macros, then a larger open-source RISC-V core. The designs and data are confidential, so this page describes the work and the tools rather than the designs themselves.",
           body: [
-            { h: "Work" },
+            { h: "The flow" },
+            { flow: ["RTL", "Synthesis", "Floorplan", "Placement", "Clock tree", "Routing", "Signoff"] },
+            { p: "I ran every stage myself, first on the SoC and then on the core, inside a template-driven flow environment that replaces hand-written Tcl with modular, scripted flow steps. Once each design closed, I went back over it for power, performance and area (PPA)." },
+            { h: "Problems I worked through" },
             { list: [
-              "Took a mixed-signal SoC (PLL, ADC, I/O-pad hard macros) through the full RTL-to-GDSII flow (Genus, Innovus), cutting digital area 51% and power 45%.",
-              "Closed timing on the CV32E40S RISC-V core from 50 to 200&thinsp;MHz using path-group optimization and ECO cell swaps, automating the flow with a Flowkit YAML/TCL pipeline and a custom Python STA tool.",
-              "Implemented floorplanning, congestion-driven pin assignment, power planning, CTS and routing on the same core; restored missing power-stripe vias caught in Voltus rail analysis and cleared max-cap and max-tran DRVs with ECO repeater insertion.",
-              "Signed off a DRC-clean database by clearing antenna and design-rule violations with diode insertion and layer hopping; restored full scannability by resolving 89 DFT clock-rule violations on the core’s architectural clock gates.",
-              "Tuned Cadence Cerebrus (an RL-based PPA optimizer) via parallel LSF sweeps and cost-function weighting to cut power and area by about 9% each; presented PPA results in engineering design reviews."
+              "<em>Constraints.</em> Diagnosed timing paths that no implementation could close because I/O delays in the constraints exceeded the clock period. I first tried timing exceptions, then argued for realistic constraints instead.",
+              "<em>Design for test.</em> Scan insertion found almost no scannable flops. I traced the cause to an architectural clock gate whose test enable wasn’t controllable, fixed the test-mode definition in the flow, and restored full scannability.",
+              "<em>Timing closure.</em> Closed post-route setup with targeted path groups and ECO cell swaps (higher drive strength and faster cell variants), and automated the analysis with a small Python STA tool.",
+              "<em>Physical cleanup.</em> Cleared antenna violations with diode insertion and layer hopping, max-transition and max-capacitance DRVs with ECO repeater insertion, and missing power-stripe vias found in rail analysis.",
+              "<em>Exploration.</em> After closure I pushed for higher clock frequencies and set up Cadence Cerebrus, an ML-driven flow optimizer, distributing its scenarios across an LSF cluster and tuning its cost weights toward power. I also tried iSpatial physical synthesis and IR-drop analysis."
             ] },
-            { table: {
-              caption: "Implementation results, SkyWater 130&thinsp;nm",
-              head: ["Design", "Metric", "Result"],
-              rows: [
-                ["Mixed-signal SoC", "Digital area", "−51%"],
-                ["Mixed-signal SoC", "Power", "−45%"],
-                ["CV32E40S core", "Clock frequency", "50 → 200 MHz"],
-                ["CV32E40S core", "DFT clock-rule violations fixed", "89"],
-                ["CV32E40S core", "Cerebrus tuning, power / area", "≈ −9% / −9%"],
-                ["CV32E40S core", "DRC at signoff", "clean"]
+            { h: "Results" },
+            { chart: {
+              kind: "hbar",
+              caption: "Selected PPA changes, relative to each design’s starting point (signs as measured; lower power and area and higher slack are better)",
+              unit: "%",
+              signed: true,
+              data: [
+                ["SoC · power", -46.3],
+                ["SoC · area", -5.3],
+                ["SoC · critical-path slack", 6.1],
+                ["Core · power, my tuned flow", -5.2],
+                ["Core · power, Cerebrus-tuned", -12.1],
+                ["Core · area, warm start", -3.2]
               ]
             } },
-            { figs: [{ src: "assets/img/cadence-layout.jpg", caption: "Routed layout of the core (screenshot to add)." }] }
+            { p: "I also raised the core’s clock from 50 to 200&thinsp;MHz and signed off a DRC-clean database. I presented the work, with the case studies above, at the team’s final design review." },
+            { h: "Tools" },
+            { table: {
+              caption: "Tools used",
+              head: ["Stage", "Tools"],
+              rows: [
+                ["Synthesis and DFT", "Cadence Genus, iSpatial"],
+                ["Place and route, ECO", "Cadence Innovus"],
+                ["Power and IR-drop analysis", "Cadence Voltus"],
+                ["Flow optimization", "Cadence Cerebrus, LSF"],
+                ["Scripting", "Tcl, Python, flow templates (YAML)"]
+              ]
+            }, wrap: true }
           ],
           links: []
         }
@@ -166,26 +200,34 @@ window.SITE = {
     research: {
       org: "Next Generation Networks and Systems Lab",
       role: "Undergraduate Researcher",
-      where: "Austin, TX",
+      where: "UT Austin",
       when: "Jul. 2025 – present",
-      items: [
-        "Co-authored an IEEE MILCOM 2026 submission on digital-twin reinforcement learning for covert wireless communication, deploying the trained policy on a hardware-in-the-loop USRP / channel-emulator testbed.",
-        "Building a live 5G demo with InterDigital for the Brooklyn 6G Summit that replaces codebook CSI feedback with a neural encoder/decoder; integrating C hooks with lock-free ring buffers that drive CUDA/TensorRT inference inside OpenAirInterface on an NVIDIA DGX Spark.",
-        "Developed UtSIM, an interactive NVIDIA Sionna RT tool for placing transmitters and receivers in 3D scenes and visualizing coverage; adopted as a teaching aid in undergraduate wireless courses."
+      abstract:
+        "In the lab I work where wireless systems meet GPUs: running neural networks inside a real-time 5G stack, building simulation tools, and testing learned policies on real radios.",
+      body: [
+        { h: "A live AI-native 5G demo" },
+        { p: "For the Brooklyn AI-Native 6G Summit, the lab is building a live hardware demo with InterDigital of <em>JSCM</em> closed-loop CSI feedback. In today’s 5G, a phone reports the downlink channel to the base station as an index into a standard codebook (Type-I). When the uplink gets noisy, that report is lost and throughput falls off a cliff. JSCM instead has a neural encoder on the phone turn its channel estimate into analog latents that ride on the same uplink resource, and a decoder at the base station rebuild the precoder from them. As the uplink degrades, the precoder gets noisier rather than disappearing, so throughput slopes down instead of collapsing." },
+        { anim: "jscm", caption: "One cycle of the closed loop (top), and the comparison the demo is built to show (bottom). Two phones share one emulated channel and one feedback budget; only the encoding differs. The curves are schematic, after the demo proposal, not measurements." },
+        { list: [
+          "<em>Platform.</em> OpenAirInterface on NVIDIA’s Sionna Research Kit running on a DGX Spark, three USRP X410 radios (a 4T4R base station and two phones), and a Keysight PROPSIM channel emulator that gives both phones a bit-identical channel.",
+          "<em>My part.</em> Integrating C hooks into the OAI physical layer, with lock-free ring buffers between the real-time stack and CUDA/TensorRT inference, so the encoder and decoder run inside the loop.",
+          "<em>Budget.</em> The latents fit in 64 complex resource elements of a PUCCH format-2 report, and the planned closed loop is about 5&thinsp;ms, which is dominated by waiting for TDD uplink and downlink slots rather than by compute."
+        ] },
+        { h: "UtSIM: wireless coverage in a real city" },
+        { p: "UtSIM is an interactive tool I built on NVIDIA Sionna RT. You place base stations on a map of the UT Austin campus, set transmit power, noise floor, SNR threshold and carrier frequency, and it ray-traces coverage through the actual buildings. It is now used as a teaching aid in undergraduate wireless courses." },
+        { figs: [{ src: "assets/video/utsim-demo.mp4", type: "video", controls: true, poster: "assets/img/utsim-poster.jpg", caption: "UtSIM demo: placing base stations on campus, changing radio parameters, and computing coverage with Sionna RT.", wide: true, ratio: "1280/658" }] },
+        { h: "Covert communication with a digital twin" },
+        { p: "I co-authored an IEEE MILCOM 2026 submission on reinforcement learning for covert wireless communication. A policy is trained in a digital twin of the radio environment and then deployed on a hardware-in-the-loop testbed built from USRPs and a channel emulator." }
       ],
       /* Replace with the real citation once it's public. */
       publications: [
         "Co-author. Digital-twin reinforcement learning for covert wireless communication. <em>Submitted to IEEE MILCOM</em>, 2026."
-      ],
-      figures: [
-        { src: "assets/video/6g-demo.mp4", type: "video", caption: "Neural CSI feedback running in OpenAirInterface (video to add)." },
-        { src: "assets/img/utsim-coverage.png", caption: "UtSIM coverage map in a Sionna RT scene (image to add)." }
       ]
     },
 
     /* --------------------------------------------------------------- projects */
     projects: {
-      intro: "Seven projects, from logic gates to GPUs. Each page is a short breakdown: what it is, how it works, and what came out of it.",
+      intro: "Five projects, from logic gates to GPUs. Each page is a short breakdown: what it is, how it works, and what came out of it.",
       pages: [
         {
           id: "wavesim",
@@ -195,6 +237,7 @@ window.SITE = {
           abstract:
             "WaveSim simulates sound spreading through a closed 3D room: pulses expand, reflect off the walls and interfere. The same physics runs four ways (a serial CPU reference, a multithreaded CPU version, CUDA on an NVIDIA A100, and a hybrid in which the CPU and GPU each own part of the room) so we could measure exactly how much parallel hardware buys, and prove every version gives the same answer. I worked across all of it, mainly the CPU and GPU code.",
           body: [
+            { anim: "wave3d", caption: "A 44³ version of the WaveSim update running live in your browser: pressure on three orthogonal slices through the room, positive in one colour and negative in the other. Pulses expand, reflect off the rigid walls and interfere. Drag to turn the box; click to fire a new pulse." },
             { h: "The physics" },
             { p: "Pressure obeys the wave equation. Finite-difference time-domain (FDTD) leapfrog stepping with a 7-point Laplacian gives one update per cell per step:" },
             { eq: "<i>p</i><span class=ss><span><i>n</i>+1</span><span><i>ijk</i></span></span> = 2<i>p</i><span class=ss><span><i>n</i></span><span><i>ijk</i></span></span> − <i>p</i><span class=ss><span><i>n</i>−1</span><span><i>ijk</i></span></span> + <i>C</i><sup>2</sup> Δ<sub><i>h</i></sub><i>p</i><span class=ss><span><i>n</i></span><span><i>ijk</i></span></span>,&emsp; <i>C</i> = <i>c</i>Δ<i>t</i>/Δ<i>x</i> = 0.5" },
@@ -215,6 +258,26 @@ window.SITE = {
               { src: "assets/img/wavesim-3.jpg", caption: "Above the CFL limit: the checkerboard instability.", ratio: "1/1" }
             ] },
 
+            { h: "Mapping onto the A100" },
+            { table: {
+              caption: "The CUDA solver at 128³",
+              head: ["Design choice", "Why"],
+              rows: [
+                ["One thread per cell, 32×4×4 blocks, 4,096 blocks", "x is innermost, so a warp reads 32 consecutive floats: one 128-byte coalesced load"],
+                ["Three 8.4&thinsp;MB fields stay on the GPU", "25&thinsp;MB fits in the 40&thinsp;MB L2, so neighbouring rows are reused; nothing crosses PCIe between steps"],
+                ["Two kernels per step on one stream", "stream order replaces synchronization; the host just rotates three pointers"],
+                ["Read-only inputs, one writer per cell", "race-free with no atomics; coincident sources are summed by one thread in CPU order"],
+                ["Shared <code>update_cell()</code>", "the CPU and GPU compile the same formula and sum neighbours in the same order"]
+              ]
+            }, wrap: true },
+            { p: "The kernel does about 11 floating-point operations for every 12 bytes it moves, roughly 0.9 flops per byte against the 12.5 the A100 needs to be compute-bound, so it is limited by memory bandwidth. Nsight Compute agreed: memory throughput at 63% of peak against 53% for the SMs, about 600&thinsp;GB/s from DRAM, a 59% L2 hit rate and 78% achieved occupancy." },
+            { h: "The hybrid step" },
+            { list: [
+              "Launch the GPU’s slab asynchronously.",
+              "Meanwhile the CPU updates its own slab, the bottom <i>N</i> layers.",
+              "Wait for the GPU, then swap one boundary plane each way (64&thinsp;KB at 128³) into the other side’s ghost layer."
+            ] },
+            { p: "Only the current field’s ghosts need refreshing, because the update reads neighbours only from “now” and reads “prev” only at the cell itself." },
             { h: "Results" },
             { chart: {
               caption: "End-to-end A100 speedup over one EPYC core, by grid size (1,000 steps, setup included)",
@@ -234,7 +297,21 @@ window.SITE = {
                 ["Races (ThreadSanitizer, Compute Sanitizer)", "none"]
               ]
             } },
-            { p: "Both proposal targets were met. The interesting part is where the time went: CUDA start-up was 93% of the GPU’s 526&thinsp;ms at 128³, so a 64³ grid actually ran faster on the CPU while 256³ won by 35×, a textbook case of Amdahl’s law. The hybrid was correct, and Nsight Systems showed the CPU and GPU overlapping 99.6% of the time, but one CPU core simply cannot keep pace with the A100, so GPU-only remained the fast path. Nsight Compute showed the kernel is memory-bound, and moving from 8×8×8 to 32×4×4 blocks cut stepping time 29% through better coalescing." }
+            { table: {
+              caption: "Where the GPU’s 526&thinsp;ms goes at 128³",
+              head: ["Phase", "Time", "Share"],
+              rows: [
+                ["CUDA context, allocation, zeroing, sources", "490.9 ms", "93.3%"],
+                ["1,000 synchronized steps", "32.5 ms", "6.2%"],
+                ["Final copy to host", "2.8 ms", "0.5%"]
+              ]
+            } },
+            { chart: {
+              caption: "Multithreaded CPU speedup over the serial solver at 128³, by worker count",
+              unit: "×",
+              data: [["1", 0.87], ["2", 1.72], ["4", 3.4], ["8", 6.48], ["16", 11.2], ["32", 16.48]]
+            } },
+            { p: "Both proposal targets were met. The interesting part is where the time went: CUDA start-up was 93% of the GPU’s 526&thinsp;ms at 128³, so a 64³ grid actually ran faster on the CPU while 256³ won by 35×, a textbook case of Amdahl’s law. The hybrid was correct, and Nsight Systems showed the CPU and GPU overlapping 99.6% of the time, but one CPU core simply cannot keep pace with the A100, so GPU-only remained the fast path. Moving from 8×8×8 to 32×4×4 blocks cut stepping time 29% through better coalescing, even though occupancy fell slightly. The threaded CPU stopped scaling near 32 workers because the per-step barrier grew to a third of each worker’s time." }
           ],
           links: [["Source code", "https://github.com/ecflorui/wavesim"]]
         },
@@ -246,7 +323,7 @@ window.SITE = {
           abstract:
             "A small system-on-chip, taken from RTL to a routed layout: I designed a dot-product accelerator for neural-network layers, then the bus and clocking needed to attach it to a provided ARM-2 processor that runs on two-phase clocks and has no wait or interrupt pin.",
           body: [
-            { figs: [{ src: "assets/img/soc-arch.jpg", caption: "System architecture. Gray blocks were provided; the colored blocks are my design, and the dashed teal box is what was synthesized and placed-and-routed.", wide: true }] },
+            { figs: [{ src: "assets/img/soc-arch.jpg", caption: "System architecture. Gray blocks were provided; the colored blocks are my design, and the dashed teal box is what was synthesized and placed-and-routed.", wide: true, plate: true }] },
             { h: "The accelerator" },
             { p: "Software pushes 32-bit words, each packing four signed bytes, into activation and weight FIFOs, writes a command with the vector length, then reads back a 32-bit result. Five memory-mapped registers sit at 0x10000–0x10004." },
             { list: [
@@ -276,55 +353,6 @@ window.SITE = {
             { p: "Timing closed at 3&thinsp;ns (about 333&thinsp;MHz) for 12% more area. The bus and clock logic add about 1,400 area units but never sit on the critical path, which stays in the MAC’s multipliers and adder tree; pipelining it is the next step." },
             { figs: [{ src: "assets/img/soc-layout.jpg", caption: "Routed layout of the SoC in Cadence Innovus.", ratio: "1026/890" }] },
             { p: "<em>Note.</em> The ARM core, memory model and two testbenches were provided by the course; course rules keep the source private." }
-          ],
-          links: []
-        },
-        {
-          id: "mips",
-          short: "MIPS on FPGA",
-          title: "A MIPS Processor with Custom ISA Extensions on FPGA",
-          meta: "Verilog, Basys3 FPGA · Apr. 2026",
-          abstract:
-            "A word-addressable MIPS processor in Verilog, running on a Basys3 FPGA, extended with seven ARM-style instructions.",
-          body: [
-            { h: "Design" },
-            { list: [
-              "Instruction memory, register file, datapath and control unit on a 7-bit PC and address path, with a clock divider and halt logic driven from the board’s switches so programs can be stepped and observed on the LEDs and seven-segment display.",
-              "Seven new instructions (JAL, LUI, ADD8, RBIT, REV, SADD, SSUB), each requiring changes to the decoder, ALU and control logic: byte-wise addition, bit and byte reversal, and saturating arithmetic."
-            ] },
-            { table: {
-              caption: "Custom instructions",
-              head: ["Instruction", "Operation"],
-              rows: [
-                ["JAL", "jump and link: save the return address, then jump"],
-                ["LUI", "load a 16-bit immediate into the upper half"],
-                ["ADD8", "four independent byte-wise additions"],
-                ["RBIT", "reverse the order of all 32 bits"],
-                ["REV", "reverse the order of the four bytes"],
-                ["SADD / SSUB", "add / subtract, saturating on overflow"]
-              ]
-            }, wrap: true },
-            { h: "Verification" },
-            { p: "Self-checking testbenches load hand-assembled machine code through Verilog text I/O and compare every register against expected values, which caught decoder and datapath bugs before any bitstream was generated." },
-            { figs: [{ src: "assets/img/mips-board.jpg", caption: "The processor running on the Basys3 board (photo to add)." }] }
-          ],
-          links: []
-        },
-        {
-          id: "lc3b",
-          short: "LC-3b",
-          title: "A Cycle-Accurate LC-3b Simulator, Microcoded and Pipelined",
-          meta: "C · Computer Architecture · Feb. – Apr. 2026",
-          abstract:
-            "A cycle-accurate simulator of the LC-3b, built in stages: first the microprogrammed machine, then interrupts, exceptions and virtual memory, and finally a five-stage pipeline.",
-          body: [
-            { h: "Microcoded machine" },
-            { p: "I wrote the 64-entry control store and the microsequencer, datapath and memory routines that evaluate each microinstruction cycle by cycle." },
-            { h: "Interrupts and virtual memory" },
-            { p: "I added timer interrupts and exception handling, then one-level page-table virtual memory. This needed new microstates, switching between user and supervisor stacks, the RTI instruction, and translation of virtual addresses through the PTBR." },
-            { h: "Pipeline" },
-            { p: "Finally I reimplemented the processor as a five-stage pipeline. Dependency-check logic stalls and inserts bubbles on data and control hazards, and the output was verified against cycle-by-cycle reference traces." },
-            { figs: [{ src: "assets/img/lc3b-datapath.png", caption: "Pipelined datapath (image to add)." }] }
           ],
           links: []
         },
@@ -410,9 +438,12 @@ window.SITE = {
                 ["Wall following", "Keeps the robot centered between walls using the two IR distances, and backs up and pivots into openings to work through the maze."]
               ]
             }, wrap: true },
-            { figs: [{ src: "assets/img/robot.jpg", caption: "The robot (photo to add)." }] }
+            { figs: [
+              { src: "assets/img/robot.jpg", caption: "The robot: laser-cut wood chassis, 3D-printed intake, IR distance sensors up front, and the ESP32 and motor driver under a breadboard harness." },
+              { src: "https://www.youtube.com/watch?v=dDdF2ivEGGc", type: "embed", caption: "Robotathon 2024 competition footage (opens YouTube).", ratio: "1280/964", poster: "assets/img/robot.jpg" }
+            ] }
           ],
-          links: [["Source code", "https://github.com/cjvb/kinscookers"]]
+          links: [["Source code", "https://github.com/cjvb/kinscookers"], ["Competition video", "https://www.youtube.com/watch?v=dDdF2ivEGGc"]]
         }
       ]
     },
