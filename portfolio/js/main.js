@@ -304,7 +304,16 @@ function open(id, pid) {
   if (gl) Chip.select(n);
   setHover(-1);
   const lc = $('#live', paper); if (lc) live = wave(lc);
-  if (window.ANIM) anims = $$('[data-anim]', paper).map(e => ANIM[e.dataset.anim] ? ANIM[e.dataset.anim](e) : null).filter(Boolean);
+  if (window.ANIM) anims = $$('[data-anim]', paper).map(e => {
+    const a = ANIM[e.dataset.anim] ? ANIM[e.dataset.anim](e) : null;
+    if (a && a.toggle) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'an-pause'; b.setAttribute('aria-label', 'Pause animation'); b.textContent = '❚❚';
+      b.addEventListener('click', ev => { ev.stopPropagation(); const p = a.toggle(); b.textContent = p ? '▶' : '❚❚'; b.setAttribute('aria-label', p ? 'Play animation' : 'Pause animation'); });
+      e.append(b);
+    }
+    return a;
+  }).filter(Boolean);
   const m = $('#mail', paper);
   if (m) m.addEventListener('click', async () => { try { await navigator.clipboard.writeText(S.email); toast('Copied to clipboard'); } catch (e) { toast(S.email); } });
   setTimeout(() => sheet.focus({ preventScroll: true }), 50);
@@ -440,7 +449,7 @@ function wave(cv) {
     if (!run) return;
     raf = requestAnimationFrame(loop);
     if (!vis) return;
-    if (RM) { if (step < 500) for (let k = 0; k < 500; k++) sim(); } else { sim(); sim(); }
+    sim(); sim();
     draw();
   };
   loop();

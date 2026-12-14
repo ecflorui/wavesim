@@ -2,7 +2,8 @@
    Colours come from the page theme (CSS variables), so every figure follows Ceramic / Epoxy / Blueprint. */
 (() => {
 'use strict';
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// These figures are the content, so they play even with reduced motion set; each has a pause button.
+const RM = false;
 const NS = 'http://www.w3.org/2000/svg';
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const hex = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); const v = parseInt(h, 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
@@ -89,16 +90,16 @@ function wave3d(box) {
   cv.addEventListener('pointerup', () => { if (drag && drag.moved < 4) pulse(8 + (Math.random() * (N - 16) | 0), 8 + (Math.random() * (N - 16) | 0), 8 + (Math.random() * (N - 16) | 0)); drag = null; });
   const io = visible(box, v => { vis = v; });
   const ro = new ResizeObserver(() => draw()); ro.observe(box);
-  let last = performance.now();
+  let last = performance.now(), paused = false;
   const loop = now => {
     if (!run) return; raf = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    if (!vis || RM) return;
+    if (!vis || RM || paused) return;
     sim(); sim(); if (!drag) ang += dt * .18;
     paint(); draw();
   };
   raf = requestAnimationFrame(loop);
-  return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); }, recolor() { recolor(); paint(); draw(); } };
+  return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); }, recolor() { recolor(); paint(); draw(); }, toggle() { return paused = !paused; } };
 }
 
 /* ---------------------------------------------------------------- scan chain
@@ -134,8 +135,10 @@ function scan(box) {
     b.style.transform = `translate(${pos(i)}px,${fy}px)`; b.dataset.i = i; b.dataset.v = v; return b;
   }
   const place = b => { b.style.transform = `translate(${pos(+b.dataset.i)}px,${fy}px)`; };
+  let paused = false;
   function tick() {
     if (!run) return;
+    if (paused) { timer = setTimeout(tick, 250); return; }
     if (phase === 'shift') {
       se.textContent = 'SE = 1 · shift: each clock moves the chain one flop';
       for (const b of bits) { b.dataset.i = +b.dataset.i + 1; place(b); if (+b.dataset.i >= n) b.classList.add('out'); }
@@ -156,7 +159,7 @@ function scan(box) {
   }
   if (RM) { pattern.forEach((v, i) => bits.push(mk(v, n - 1 - i))); se.textContent = 'SE = 1 shifts a pattern in; SE = 0 captures the response; SE = 1 shifts it out'; }
   else timer = setTimeout(tick, 400);
-  return { stop() { run = false; clearTimeout(timer); }, recolor() {} };
+  return { stop() { run = false; clearTimeout(timer); }, recolor() {}, toggle() { return paused = !paused; } };
 }
 
 /* ---------------------------------------------------------------- JSCM closed loop
@@ -206,12 +209,13 @@ function jscm(box) {
   const f1 = s => .92 - .55 * Math.pow(s, 1.6);
   const f2 = s => s < .58 ? .92 - .05 * s : s < .64 ? (.89 * (.64 - s) / .06) : 0;
   const X = s => px + s * pw, Y = v => py + ph - v * (ph - 46);
-  let t0 = performance.now(), raf, run = true, vis = true;
+  let t0 = performance.now(), raf, run = true, vis = true, paused = false, acc = 0, lastF = t0;
   const io = visible(box, v => { vis = v; });
   function frame(now) {
     if (!run) return; raf = requestAnimationFrame(frame);
-    if (!vis) return;
-    const t = (now - t0) / 1000, cyc = 12, s = Math.min(1, (t % cyc) / (cyc - 2.5));
+    const dtf = Math.min(.05, (now - lastF) / 1000); lastF = now;
+    if (!vis || paused) return;
+    acc += dtf; const t = acc, cyc = 12, s = Math.min(1, (t % cyc) / (cyc - 2.5));
     const p = track.getPointAtLength((t * 260) % L); dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
     const lit = Math.floor(((t * 260) % L) / L * 8 + .5) % 8;
     nodes.forEach((n, i) => n.g.classList.toggle('on', i === lit));
@@ -220,8 +224,8 @@ function jscm(box) {
     mk.setAttribute('x1', X(s)); mk.setAttribute('x2', X(s));
     note.textContent = s < .58 ? 'both UEs stream video' : f2(s) > 0 ? 'Type-I report starts to fail' : 'Type-I cliffs · JSCM degrades gracefully';
   }
-  if (RM) { frame(t0 + 9800); run = false; } else raf = requestAnimationFrame(frame);
-  return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); }, recolor() {} };
+  raf = requestAnimationFrame(frame);
+  return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); }, recolor() {}, toggle() { return paused = !paused; } };
 }
 
 window.ANIM = { wave3d, scan, jscm };

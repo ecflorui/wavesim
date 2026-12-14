@@ -253,7 +253,7 @@ Chip.init = (canvas) => {
         let d = (faceAngle(aimI) - spin) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
         spd += (d * 3 - spd) * Math.min(1, dt * 6);
       } else {
-        spd += ((RM || hoverI >= 0 ? 0 : CRUISE) - spd) * Math.min(1, dt * .9);
+        spd += ((hoverI >= 0 ? 0 : CRUISE) - spd) * Math.min(1, dt * .9);
       }
       spin += spd * dt;
     }
