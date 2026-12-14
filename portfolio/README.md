@@ -1,43 +1,39 @@
 # Krish Singh: portfolio
 
-A static, no-build portfolio site with a chip-design theme. Open `index.html` through any static server:
+A static portfolio with no build step. The home page is a 3D chip package (three.js) with your name etched on top, labelled like a datasheet pinout. Each of the six labelled pins opens a section typeset like a LaTeX paper, in Computer Modern.
+
+## Open it
+
+Double-click `index.html`. Everything it needs, fonts and three.js included, lives in this folder, so it works offline. To serve it instead:
 
 ```bash
-cd portfolio && python3 -m http.server 8000
+python3 -m http.server 8000
 ```
 
-## Editing
+## Edit it
 
-- **All text** (bio, experience, projects, skills, links) is in `js/content.js`.
-- **Media:** every image or video slot shows a dashed placeholder with the exact path it expects. Drop a file at that path and it appears on the next reload. To add more slots, add entries to a `media` array in `content.js`.
-- **Project card art:** each card draws live generative art. To use a real picture instead, add `assets/img/<project id>-cover.jpg` (ids: `wavesim`, `armsoc`, `lc3b`, `utsim`).
-- **Résumé:** put your PDF at `assets/resume.pdf`.
+- **All text** is in `js/content.js`: bio, experience, research, projects, skills, links and the six pins.
+- **Media:** every figure frame that shows "Image to be added" also shows the path it expects, such as `assets/img/portrait.jpg`. Put a file at that path and it appears. Videos (`.mp4` / `.webm`) play muted and looped.
+- **CV:** put your PDF at `assets/resume.pdf`.
+- **Publication:** replace the placeholder citation in `sections.research.publications` once the paper is public.
 
 | Slot | Path |
 |---|---|
 | Portrait (4:5) | `assets/img/portrait.jpg` |
-| Cadence layout shot | `assets/img/cadence-layout.jpg` |
+| Cadence layout | `assets/img/cadence-layout.jpg` |
 | 6G demo video | `assets/video/6g-demo.mp4` |
-| Wave sim video | `assets/video/wavesim.mp4` |
-| ARM SoC layout, block diagram, waves | `assets/img/armsoc-layout.jpg`, `armsoc-block.png`, `armsoc-waves.png` |
-| LC-3b datapath, trace | `assets/img/lc3b-datapath.png`, `lc3b-trace.png` |
-| UtSIM video, coverage map | `assets/video/utsim.mp4`, `assets/img/utsim-coverage.png` |
+| UtSIM coverage map | `assets/img/utsim-coverage.png` |
+| ARM SoC block diagram, layout | `assets/img/armsoc-block.png`, `assets/img/armsoc-layout.jpg` |
+| LC-3b datapath | `assets/img/lc3b-datapath.png` |
 
-Keep videos short, muted-friendly and under ~10 MB (H.264 .mp4 plays everywhere).
+## Details
 
-## What's in it
+- Themes: **Ceramic** (white ceramic with a gold lid), **Epoxy** (black package, tin leads) and **Blueprint** (a hidden-line technical drawing). The choice is remembered, and the first visit follows the system's light/dark setting.
+- Drag the chip to rotate it. Hover a lead or label to light it, and click either to open that section. Keys 1–6 jump to sections and Esc closes one.
+- Each section has a stable link (`#about`, `#experience`, `#research`, `#projects`, `#skills`, `#contact`).
+- The Projects section includes a live 2D FDTD figure: click or drag to excite the field.
+- Fonts: Computer Modern Unicode (SIL OFL), subset and embedded in `css/fonts.css`. three.js r128 (MIT) is in `js/vendor/`.
 
-- Power-on boot sequence (once per browser session, click to skip)
-- Hero: procedurally routed die with signal packets; the cursor acts as a probe that lights up the metal; click to fire a burst
-- Layout-editor crosshair cursor with a µm readout and a "layer palette" section rail
-- Scan-line section reveals, scrambled-text headings and self-drawing timing waveforms
-- Experience as a bus with a scroll-driven signal packet
-- Projects as IP blocks with live art (systolic MAC array, wave interference, pipeline diagram, ray tracing) and a datasheet modal with a media gallery
-- Live 2D FDTD wave lab (two sources, double slit, waveguide, free field)
-- Skills as a floorplan, plus a timing-diagram footer
-- Four themes: Die shot, Oscilloscope, Thermal, Photomask (light). The choice is remembered.
-- Respects `prefers-reduced-motion`; works on phones
+## Put it online
 
-## Hosting on GitHub Pages
-
-Copy the contents of `portfolio/` into a repo named `ecflorui.github.io`, push, and turn on Pages (Settings → Pages → deploy from the main branch). The site is then live at `https://ecflorui.github.io`. Netlify, Vercel or Cloudflare Pages also work: drag the folder in.
+Copy this folder into a repo named `ecflorui.github.io`, push, and enable GitHub Pages. The site is then live at `https://ecflorui.github.io`.
