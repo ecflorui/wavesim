@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="die">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krish Singh · Silicon & GPUs</title>
+<meta name="claude:search" content="A dark, chip-design themed personal portfolio for a computer engineering student, with an animated circuit-routing hero, a layer-palette section rail, a pipeline-style experience timeline, project datasheets and a live interactive wave simulation. Looks like a chip layout editor and die photo, with switchable color themes. Also called a personal website, resume site or engineering portfolio.">
+<meta name="description" content="Krish Singh: digital IC design, physical design, GPU computing and computer architecture. ECE at UT Austin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{var s=localStorage.getItem('ks-skin');if(s)document.documentElement.dataset.skin=s}catch(e){}</script>
+</head>
+<body>
+
+<!-- ============ POWER-ON BOOT ============ -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-in">
+    <pre id="boot-log"></pre>
+    <div class="boot-bar"><i id="boot-fill"></i></div>
+    <div class="boot-foot"><span>KS-SoC rev A</span><span id="boot-pct">0%</span><span>click to skip</span></div>
+  </div>
+  <div class="boot-half top"></div><div class="boot-half bot"></div>
+</div>
+
+<!-- ============ CURSOR (layout-editor crosshair) ============ -->
+<div id="xh" aria-hidden="true"><i class="xh-h"></i><i class="xh-v"></i><b class="xh-ring"></b><span class="xh-read"></span></div>
+
+<!-- ============ NAV ============ -->
+<header id="nav">
+  <a href="#top" class="logo" aria-label="Home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g class="pins"><path d="M10 2v6M16 2v6M24 2v6M30 2v6M10 32v6M16 32v6M24 32v6M30 32v6M2 10h6M2 16h6M2 24h6M2 30h6M32 10h6M32 16h6M32 24h6M32 30h6"/></g><rect x="8" y="8" width="24" height="24" rx="3"/><text x="20" y="24.5" text-anchor="middle">KS</text></svg>
+    <span>Krish Singh</span>
+  </a>
+  <nav id="links">
+    <a href="#about">About</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#lab">Lab</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-r">
+    <span class="clk"><i></i><span id="clk">200.00 MHz</span></span>
+    <button id="skin" class="btn-skin" type="button" aria-label="Change theme"><i class="sw"></i><span id="skin-name">Die shot</span></button>
+    <button id="menu" class="btn-menu" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<!-- ============ LAYER PALETTE RAIL ============ -->
+<aside id="rail" aria-label="Sections">
+  <div class="rail-h">Layers</div>
+  <ol id="rail-list"></ol>
+  <div class="rail-prog"><i id="rail-fill"></i></div>
+</aside>
+
+<main id="top">
+
+<!-- ============ HERO: PACKAGE ============ -->
+<section id="hero" data-layer="pkg">
+  <canvas id="hero-cv" aria-hidden="true"></canvas>
+  <div class="hero-vig" aria-hidden="true"></div>
+  <div class="die-frame" aria-hidden="true">
+    <i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
+    <span class="dl tl">DIE 01 · UT AUSTIN ECE · '27</span>
+    <span class="dl tr">VDD 1.80V · <b id="temp">27.0</b>°C</span>
+    <span class="dl bl">30.2849° N, 97.7341° W</span>
+    <span class="dl br">SKY130 · M1–M5 · REV A</span>
+  </div>
+  <div class="hero-in">
+    <p class="hero-k"><span class="led"></span> Available for 2027 roles</p>
+    <h1 class="hero-name"><span data-scramble>Krish</span><span data-scramble class="o">Singh</span></h1>
+    <p class="hero-role"><span class="pr">&gt;</span> <span id="typer"></span><i class="caret"></i></p>
+    <p class="hero-blurb" id="hero-blurb"></p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn pri mag">See the silicon</a>
+      <a href="#contact" class="btn mag">Get in touch</a>
+    </div>
+  </div>
+  <a href="#about" class="scroll-hint"><span>Scroll to decap</span><i></i></a>
+</section>
+
+<div class="ticker" aria-hidden="true"><div class="tk-in" id="ticker"></div></div>
+
+<!-- ============ ABOUT: DIE ============ -->
+<section id="about" class="sec" data-layer="m1">
+  <div class="wrap">
+    <header class="sec-h">
+      <span class="sec-tag">M1 · Die</span>
+      <h2 data-scramble>About me</h2>
+      <svg class="wave-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20H25V4H50V20H75V4H100V20H125V4H150V20H175V4H200V20H225V4H250V20H275V4H300V20H325V4H350V20H375V4H400"/></svg>
+    </header>
+    <div class="about-g">
+      <div class="portrait reveal">
+        <div class="bond" aria-hidden="true"></div>
+        <div id="portrait"></div>
+      </div>
+      <div class="about-t">
+        <div id="about-p" class="reveal"></div>
+        <div class="edu reveal" id="edu"></div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<!-- ============ EXPERIENCE: CORE BUS ============ -->
+<section id="experience" class="sec" data-layer="m2">
+  <div class="wrap">
+    <header class="sec-h">
+      <span class="sec-tag">M2 · Core</span>
+      <h2 data-scramble>Experience</h2>
+      <svg class="wave-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20H40V4H60V20H130V4H170V20H190V4H260V20H280V4H340V20H400"/></svg>
+    </header>
+    <div class="bus" id="bus">
+      <div class="bus-line"><i id="bus-fill"></i><b id="bus-pkt"></b></div>
+      <div id="xp"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROJECTS: IP LIBRARY ============ -->
+<section id="projects" class="sec" data-layer="m3">
+  <div class="wrap">
+    <header class="sec-h">
+      <span class="sec-tag">M3 · IP library</span>
+      <h2 data-scramble>Projects</h2>
+      <svg class="wave-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12H30L40 4H90L100 20H150L160 4H230L240 20H300L310 4H360L370 12H400"/></svg>
+    </header>
+    <p class="sec-sub">Each block is a hard macro. Open one for its datasheet.</p>
+    <div class="ip-grid" id="ip"></div>
+  </div>
+</section>
+
+<!-- ============ LAB: LIVE FDTD ============ -->
+<section id="lab" class="sec" data-layer="m4">
+  <div class="wrap">
+    <header class="sec-h">
+      <span class="sec-tag">M4 · Lab</span>
+      <h2 data-scramble>Live wave lab</h2>
+      <svg class="wave-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12C25 -4 25 28 50 12S75 -4 100 12 125 28 150 12 175 -4 200 12 225 28 250 12 275 -4 300 12 325 28 350 12 375 -4 400 12"/></svg>
+    </header>
+    <p class="sec-sub">A 2D cousin of the 3D CUDA solver above: a 5-point finite-difference stencil running in your browser. Click or drag in the field to inject energy.</p>
+    <div class="lab reveal">
+      <div class="lab-bar">
+        <div class="seg" role="group" aria-label="Preset">
+          <button type="button" data-preset="ripple" class="on">Two sources</button>
+          <button type="button" data-preset="slit">Double slit</button>
+          <button type="button" data-preset="guide">Waveguide</button>
+          <button type="button" data-preset="free">Free field</button>
+        </div>
+        <button type="button" id="lab-clear" class="btn sm">Reset field</button>
+      </div>
+      <div class="lab-cv"><canvas id="lab-cv"></canvas><span class="lab-hud" id="lab-hud"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SKILLS: FLOORPLAN ============ -->
+<section id="skills" class="sec" data-layer="m5">
+  <div class="wrap">
+    <header class="sec-h">
+      <span class="sec-tag">M5 · Floorplan</span>
+      <h2 data-scramble>Skills</h2>
+      <svg class="wave-h" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20H20V4H35V20H80V4H95V20H160V4H175V20H260V4H275V20H400"/></svg>
+    </header>
+    <div class="fp reveal" id="fp"></div>
+  </div>
+</section>
+
+<!-- ============ CONTACT: TAPE-OUT ============ -->
+<section id="contact" class="sec tape" data-layer="pad">
+  <div class="wrap">
+    <span class="sec-tag">PAD ring · I/O</span>
+    <h2 class="tape-h"><span data-scramble>Ready for</span><br><span data-scramble class="o">tape-out.</span></h2>
+    <p class="tape-p">I'm looking for internships and new-grad roles in digital design, physical design and GPU / computer architecture. The fastest way to reach me is email.</p>
+    <div class="tape-cta">
+      <button type="button" class="mail mag" id="mail"><span id="mail-t"></span><em>Copy</em></button>
+      <div class="tape-links" id="tlinks"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="foot">
+  <svg class="td" id="td" aria-hidden="true"></svg>
+  <div class="wrap foot-in">
+    <span>© <span id="yr"></span> Krish Singh</span>
+    <span class="mono">Stream-out complete · 0 DRC violations · 0 LVS errors</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<!-- ============ DATASHEET MODAL ============ -->
+<div id="ds" role="dialog" aria-modal="true" aria-labelledby="ds-title" hidden>
+  <div class="ds-bg" data-close></div>
+  <article class="ds-card">
+    <button type="button" class="ds-x" data-close aria-label="Close">×</button>
+    <div id="ds-body"></div>
+  </article>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="skinwipe" aria-hidden="true"></div>
+
+<script src="js/content.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
