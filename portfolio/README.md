@@ -23,15 +23,24 @@ python3 -m http.server 8000
 | Cadence layout | `assets/img/cadence-layout.jpg` |
 | 6G demo video | `assets/video/6g-demo.mp4` |
 | UtSIM coverage map | `assets/img/utsim-coverage.png` |
-| ARM SoC block diagram, layout | `assets/img/armsoc-block.png`, `assets/img/armsoc-layout.jpg` |
+| MIPS on the Basys3 | `assets/img/mips-board.jpg` |
 | LC-3b datapath | `assets/img/lc3b-datapath.png` |
+| 8-bit CPU schematic | `assets/img/cpu8-main.png` |
+| ESP32 robot photo | `assets/img/robot.jpg` |
+
+Figures already filled in: DFT plots (from the Longhorn Silicon report), ARM SoC architecture, waveform and routed layout (from the project dossier), WaveSim live-view captures, the TI-Tanks PCB (rendered from the Gerbers in the TI-Tanks repo) and its sprites.
+
+## Pages
+
+Experience and Projects are split into pages. Each section opens on a contents page, and each role or project has its own page and link, e.g. `#experience-longhorn` or `#projects-wavesim`. To add a project, add an entry to `sections.projects.pages` in `js/content.js`. Its `body` is a list of blocks (headings, paragraphs, lists, tables, figures, equations, a bar chart); the comment at the top of the file lists them.
 
 ## Details
 
 - Themes: **Ceramic** (white ceramic with a gold lid), **Epoxy** (black package, tin leads) and **Blueprint** (a hidden-line technical drawing). The choice is remembered, and the first visit follows the system's light/dark setting.
-- Drag the chip to rotate it. Hover a lead or label to light it, and click either to open that section. Keys 1–6 jump to sections and Esc closes one.
-- Each section has a stable link (`#about`, `#experience`, `#research`, `#projects`, `#skills`, `#contact`).
-- The Projects section includes a live 2D FDTD figure: click or drag to excite the field.
+- The chip turns slowly on its own. Drag or flick it to spin it. Hover a label and the chip turns that pin's lead toward it; hover a lead to light it. Click either to open that section. Keys 1–6 jump to sections, ← / → step through pages, and Esc closes.
+- Click any figure to enlarge it.
+- Each section and page has a stable link (`#about`, `#experience`, `#experience-cadence`, `#projects-tanks`, …).
+- The WaveSim page includes a live 2D FDTD figure: click or drag to excite the field.
 - Fonts: Computer Modern Unicode (SIL OFL), subset and embedded in `css/fonts.css`. three.js r128 (MIT) is in `js/vendor/`.
 
 ## Put it online

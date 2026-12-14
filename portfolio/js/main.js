@@ -26,19 +26,19 @@ const svg = $('#leads');
 svg.innerHTML = S.pins.map(() => '<g><path/><circle r="3.2"/></g>').join('');
 const paths = $$('#leads path'), dots = $$('#leads circle'), groups = $$('#leads g');
 
-function setHover(i) {
+function setHover(i, aim) {
   pinEls.forEach((el, k) => el.classList.toggle('on', k === i));
   groups.forEach((g, k) => g.classList.toggle('on', k === i));
-  if (gl) Chip.hover(i);
+  if (gl) Chip.hover(i, aim);
 }
 pinEls.forEach((el, i) => {
-  el.addEventListener('pointerenter', () => setHover(i));
+  el.addEventListener('pointerenter', () => setHover(i, true));
   el.addEventListener('pointerleave', () => setHover(-1));
-  el.querySelector('a').addEventListener('focus', () => setHover(i));
+  el.querySelector('a').addEventListener('focus', () => setHover(i, true));
   el.querySelector('a').addEventListener('blur', () => setHover(-1));
 });
 if (gl) {
-  Chip.on('hover', setHover);
+  Chip.on('hover', i => setHover(i, false));
   Chip.on('click', i => { location.hash = IDS[i]; });
 }
 
@@ -59,11 +59,15 @@ function layout() {
 }
 function leads() {
   if (!gl || innerWidth <= 900 || body.classList.contains('open')) return;
-  const r = cv.getBoundingClientRect();
+  const r = cv.getBoundingClientRect(), c0 = Chip.center(), c = { x: c0.x + r.left, y: c0.y + r.top };
+  const pts = S.pins.map((_, i) => Chip.pinScreen(i));
+  const rad = Math.max(40, ...pts.map(p => p ? Math.hypot(p.x + r.left - c.x, p.y + r.top - c.y) : 0));
   S.pins.forEach((_, i) => {
-    const p = Chip.pinScreen(i); if (!p) return;
+    const p = pts[i]; if (!p) return;
     const px = p.x + r.left, py = p.y + r.top, el = pinEls[i];
     const ax = +el.dataset.ax, ay = +el.dataset.ay, left = i < 3;
+    const out = (left ? c.x - px : px - c.x) / rad;
+    groups[i].style.opacity = Math.max(0, Math.min(1, (out - .2) / .4)).toFixed(3);
     const ex = left ? Math.max(ax + 10, Math.min(px - 34, ax + 90)) : Math.min(ax - 10, Math.max(px + 34, ax - 90));
     paths[i].setAttribute('d', `M${ax} ${ay}H${ex}L${px} ${py}`);
     dots[i].setAttribute('cx', px); dots[i].setAttribute('cy', py);
@@ -86,10 +90,16 @@ $$('.themes button').forEach(b => b.addEventListener('click', () => theme(b.data
 
 /* ------------------------------------------------------------ media */
 function frame(f, num) {
+  const cls = f.wide ? ' class="wide"' : '';
+  const cap = `<figcaption><b>Fig. ${num}.</b>${f.caption || ''}</figcaption>`;
+  if (f.type === 'embed') {
+    const url = f.src.replace('/embed/', '/shorts/');
+    return `<figure${cls}><a class="frame watch" href="${esc(url)}" target="_blank" rel="noopener" style="--r:${esc(f.ratio || '16/9')}">
+      <span class="play" aria-hidden="true"></span><span class="wl">Watch on YouTube ↗</span></a>${cap}</figure>`;
+  }
   const isV = f.type === 'video' || /\.(mp4|webm)$/i.test(f.src);
-  return `<figure><div class="frame" data-src="${esc(f.src)}" data-v="${isV ? 1 : ''}" ${f.ratio ? `style="--r:${esc(f.ratio)}"` : ''}>
-    <div class="ph"><div>${isV ? 'Video' : 'Image'} to be added<code>${esc(f.src)}</code></div></div></div>
-    <figcaption><b>Fig. ${num}.</b>${f.caption || ''}</figcaption></figure>`;
+  return `<figure${cls}><div class="frame${f.pixel ? ' px' : ''}" data-src="${esc(f.src)}" data-v="${isV ? 1 : ''}" ${f.ratio ? `data-fixed style="--r:${esc(f.ratio)}"` : ''}>
+    <div class="ph"><div>${isV ? 'Video' : 'Image'} to be added<code>${esc(f.src)}</code></div></div></div>${cap}</figure>`;
 }
 function hydrate(scope) {
   for (const f of $$('.frame[data-src]', scope)) {
@@ -102,60 +112,127 @@ function hydrate(scope) {
       v.src = src;
     } else {
       const i = new Image(); i.alt = ''; i.decoding = 'async';
-      i.onload = () => { f.innerHTML = ''; f.append(i); };
+      i.onload = () => {
+        if (!('fixed' in f.dataset)) f.style.setProperty('--r', `${i.naturalWidth}/${i.naturalHeight}`);
+        f.innerHTML = ''; f.append(i); f.classList.add('img'); f.tabIndex = 0;
+        f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'Enlarge figure');
+      };
       i.src = src;
     }
   }
 }
-const tableHTML = (tb, n, wrap) => `<div class="tab${wrap ? ' wrap' : ''}"><div class="cap"><b>Table ${ROMAN[n - 1]}</b>${tb.caption || ''}</div>
+/* click a figure to see it full size */
+const lb = document.createElement('div');
+lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Figure'); lb.tabIndex = -1;
+lb.innerHTML = '<img alt=""><p></p>';
+body.append(lb);
+function zoom(f) {
+  const img = $('img', f); if (!img) return;
+  $('img', lb).src = img.src;
+  const cap = f.parentElement.querySelector('figcaption');
+  $('p', lb).innerHTML = cap ? cap.innerHTML : '';
+  lb.classList.toggle('px', f.classList.contains('px'));
+  lb.classList.add('on'); lb.focus();
+}
+const unzoom = () => lb.classList.remove('on');
+lb.addEventListener('click', unzoom);
+document.addEventListener('click', e => { const f = e.target.closest('.frame.img'); if (f) zoom(f); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.frame.img')) { e.preventDefault(); zoom(e.target); } });
+
+const tableHTML = (tb, n, wrap) => {
+  const cols = tb.head.length;
+  return `<div class="tab${wrap ? ' wrap' : ''}"><div class="cap"><b>Table ${ROMAN[n - 1]}</b>${tb.caption || ''}</div>
   <table><thead><tr>${tb.head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
-  <tbody>${tb.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  <tbody>${tb.rows.map(r => typeof r === 'string' ? `<tr class="grp"><td colspan="${cols}">${r}</td></tr>` : `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+};
 const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const meta = (l, r) => `<div class="meta"><em>${l}</em><span>${r}</span></div>`;
 
-/* ------------------------------------------------------------ sections, typeset as a paper */
-function render(id) {
-  const n = IDS.indexOf(id) + 1, title = S.pins[n - 1][1];
-  let fig = 1, tab = 0, eqn = 0, h = `<h1><span class="no">${n}</span>${title}</h1>`;
-  const F = f => frame(f, ++fig), Tb = (t, w) => tableHTML(t, ++tab, w);
-  const sub = (k, t) => `<h2 id="${id}-${k}"><span class="no">${n}.${k}</span>${t}</h2>`;
+/* a small bar chart, typeset like a paper figure (one series, so no legend) */
+function chart(c, num) {
+  const W = 640, H = 300, L = 54, R = 16, T = 26, B = 40, n = c.data.length;
+  const max = Math.max(...c.data.map(d => d[1])), top = Math.ceil(max / 10) * 10;
+  const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - R) / n, w = Math.min(64, bw * .5);
+  let g = '';
+  for (let t = 0; t <= top; t += 10) g += `<line class="gr" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="tk" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}${c.unit}</text>`;
+  if (c.ref) g += `<line class="ref" x1="${L}" x2="${W - R}" y1="${y(c.ref)}" y2="${y(c.ref)}"/>`;
+  c.data.forEach(([lab, v], i) => {
+    const cx = L + bw * (i + .5), yy = y(v), h = Math.max(1.5, H - B - yy), r = Math.min(4, h / 2);
+    const d = `M${cx - w / 2} ${H - B}V${yy + r}q0 ${-r} ${r} ${-r}H${cx + w / 2 - r}q${r} 0 ${r} ${r}V${H - B}Z`;
+    g += `<g class="bar"><title>${lab}: ${v}${c.unit}</title><rect x="${cx - bw / 2}" y="${T}" width="${bw}" height="${H - B - T}" fill="transparent"/><path d="${d}"/>
+      <text class="vl" x="${cx}" y="${yy - 7}" text-anchor="middle">${v}${c.unit}</text><text class="tk" x="${cx}" y="${H - B + 22}" text-anchor="middle">${lab}</text></g>`;
+  });
+  g += `<line class="ax" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>`;
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.caption.replace(/<[^>]+>/g, ''))}">${g}</svg>
+    <figcaption><b>Fig. ${num}.</b>${c.caption}${c.ref ? `. The dashed line marks break-even (${c.ref}${c.unit}).` : ''}</figcaption></figure>`;
+}
 
+const LIVE = (fig, eqn) => `<figure class="live"><div class="frame"><canvas id="live" aria-label="Interactive wave simulation"></canvas></div>
+  <div class="ctl" role="group" aria-label="Initial condition"><button type="button" data-p="two" aria-pressed="true">Two sources</button><button type="button" data-p="slit" aria-pressed="false">Double slit</button><button type="button" data-p="free" aria-pressed="false">Free field</button><button type="button" data-p="reset">Reset</button></div>
+  <figcaption><b>Fig. ${fig}.</b>A two-dimensional analogue of Eq. (${eqn || 1}), integrated live in your browser on a <span id="live-n"></span> grid with a five-point stencil and absorbing borders. Click or drag inside the frame to excite the field.</figcaption></figure>`;
+
+/* ------------------------------------------------------------ sections, typeset as a paper */
+const PAGED = id => !!(D[id] && D[id].pages);
+function render(id, pid) {
+  const n = IDS.indexOf(id) + 1, title = S.pins[n - 1][1];
+  let fig = 1, tab = 0, eqn = 0, h = '';
+  const F = f => frame(f, ++fig), Tb = (t, w) => tableHTML(t, ++tab, w);
+  const sub = (k, t) => `<h2><span class="no">${k}</span>${t}</h2>`;
+  const figs = fs => `<div class="figs${fs.length === 3 ? ' three' : ''}">${fs.map(F).join('')}</div>`;
+
+  if (PAGED(id)) {
+    const sec = D[id], pages = sec.pages, k = pages.findIndex(p => p.id === pid);
+    h += `<nav class="tabs" aria-label="${title} pages"><a href="#${id}" ${k < 0 ? 'aria-current="page"' : ''}>Contents</a>${pages.map((p, j) =>
+      `<a href="#${id}-${p.id}" ${j === k ? 'aria-current="page"' : ''}><span class="no">${n}.${j + 1}</span>${p.short}</a>`).join('')}</nav>`;
+    if (k < 0) {
+      h += `<h1><span class="no">${n}</span>${title}</h1><p class="lede">${sec.intro}</p>`;
+      h += `<ol class="toc big">${pages.map((p, j) => `<li><a href="#${id}-${p.id}"><span class="row"><span class="no">${n}.${j + 1}</span><span class="tt">${p.short}</span><span class="dots"></span><span class="pn">${p.when || (p.meta ? p.meta.split('·').pop().trim() : '')}</span></span>
+        <span class="ds">${p.role ? `${p.role} · ${p.where}` : p.title}</span></a></li>`).join('')}</ol>`;
+      const prevS = n > 1 ? `<a href="#${IDS[n - 2]}">← ${n - 1}&ensp;${S.pins[n - 2][1]}</a>` : `<a href="#" data-home>← Figure 1</a>`;
+      h += `<nav class="pager">${prevS}<span class="pg">— ${n} —</span><a href="#${id}-${pages[0].id}">${n}.1&ensp;${pages[0].short} →</a></nav>`;
+      return h;
+    }
+    const p = pages[k], num = `${n}.${k + 1}`;
+    let s = 0;
+    h += `<h1 class="pt"><span class="no">${num}</span>${p.title}</h1>`;
+    h += p.role ? meta(p.role, `${p.where} · ${p.when}`) : `<div class="meta"><span>${p.meta}</span></div>`;
+    h += `<p class="abstract"><b>Abstract</b>—${p.abstract}</p>`;
+    for (const b of p.body) {
+      if (b.h) h += `<h3><span class="no">${num}.${++s}</span>${b.h}</h3>`;
+      else if (b.p) h += `<p>${b.p}</p>`;
+      else if (b.list) h += list(b.list);
+      else if (b.table) h += Tb(b.table, b.wrap);
+      else if (b.figs) h += figs(b.figs);
+      else if (b.eq) h += `<div class="eq"><span class="m">${b.eq}</span><span>(${++eqn})</span></div>`;
+      else if (b.chart) h += chart(b.chart, ++fig);
+      else if (b.live) h += LIVE(++fig, eqn);
+    }
+    if (p.links && p.links.length) h += `<p class="links">${p.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</p>`;
+    const prev = k > 0 ? `<a href="#${id}-${pages[k - 1].id}">← ${n}.${k}&ensp;${pages[k - 1].short}</a>` : `<a href="#${id}">← ${n}&ensp;Contents</a>`;
+    const next = k < pages.length - 1 ? `<a href="#${id}-${pages[k + 1].id}">${n}.${k + 2}&ensp;${pages[k + 1].short} →</a>`
+      : (n < IDS.length ? `<a href="#${IDS[n]}">${n + 1}&ensp;${S.pins[n][1]} →</a>` : `<a href="#" data-home>Figure 1 →</a>`);
+    h += `<nav class="pager">${prev}<span class="pg">— ${num} —</span>${next}</nav>`;
+    return h;
+  }
+
+  h += `<h1><span class="no">${n}</span>${title}</h1>`;
   if (id === 'about') {
     const a = D.about;
-    h += `<figure class="bio"><div class="frame" data-src="${esc(a.portrait.src)}"><div class="ph"><div>Portrait<code>${esc(a.portrait.src)}</code></div></div></div>
+    h += `<figure class="bio"><div class="frame" data-fixed style="--r:4/5" data-src="${esc(a.portrait.src)}"><div class="ph"><div>Portrait<code>${esc(a.portrait.src)}</code></div></div></div>
       <figcaption><b>Fig. ${++fig}.</b>${a.portrait.caption}</figcaption></figure>`;
     h += `<p class="abstract"><b>Abstract</b>—${a.abstract}</p>`;
     h += `<p class="abstract"><b>Index Terms</b>—${a.terms}.</p><div class="clear"></div>`;
-    h += sub(1, 'Education');
-    h += Tb({ caption: 'Degree', head: ['Institution', 'Degree', 'Expected', 'GPA'], rows: a.education });
-    h += `<p><em>Relevant coursework.</em> ${a.coursework}</p>`;
-  }
-  if (id === 'experience') {
-    D.experience.forEach((x, k) => {
-      h += sub(k + 1, x.org) + meta(x.role, `${x.where} · ${x.when}`) + list(x.items);
-      if (x.table) h += Tb(x.table);
-      if (x.figures && x.figures.length) h += `<div class="figs">${x.figures.map(F).join('')}</div>`;
-    });
+    h += sub(`${n}.1`, 'Education');
+    h += Tb({ caption: 'Degree', head: ['Institution', 'Degree', 'Expected'], rows: a.education });
+    h += sub(`${n}.2`, 'Coursework');
+    h += `<p>Courses taken in residence at UT Austin, limited to mathematics and engineering.</p>`;
+    h += Tb(a.courses, true);
   }
   if (id === 'research') {
     const r = D.research;
-    h += sub(1, r.org) + meta(r.role, `${r.where} · ${r.when}`) + list(r.items);
-    if (r.figures) h += `<div class="figs">${r.figures.map(F).join('')}</div>`;
-    h += sub(2, 'Publications') + `<ol class="refs">${r.publications.map((p, i) => `<li><span>[${i + 1}]</span><span>${p}</span></li>`).join('')}</ol>`;
-  }
-  if (id === 'projects') {
-    h += `<ol class="toc">${D.projects.map((p, k) => `<li><a href="#projects-${k + 1}" data-jump>${n}.${k + 1}&ensp;${p.title}</a><span class="dots"></span><span>${p.meta.split('·')[1] ? p.meta.split('·')[1].trim() : ''}</span></li>`).join('')}</ol>`;
-    D.projects.forEach((p, k) => {
-      h += sub(k + 1, p.title) + `<div class="meta"><span>${p.meta}</span></div><p>${p.abstract}</p>`;
-      if (p.equation) h += `<div class="eq"><span class="m">${p.equation}</span><span>(${++eqn})</span></div>`;
-      if (p.items) h += list(p.items);
-      if (p.table) h += Tb(p.table);
-      if (p.live) h += `<figure class="live"><div class="frame"><canvas id="live" aria-label="Interactive wave simulation"></canvas></div>
-        <div class="ctl" role="group" aria-label="Initial condition"><button type="button" data-p="two" aria-pressed="true">Two sources</button><button type="button" data-p="slit" aria-pressed="false">Double slit</button><button type="button" data-p="free" aria-pressed="false">Free field</button><button type="button" data-p="reset">Reset</button></div>
-        <figcaption><b>Fig. ${++fig}.</b>A two-dimensional analogue of Eq. (${eqn || 1}), integrated live in your browser on a <span id="live-n"></span> grid with a five-point stencil and absorbing borders. Click or drag inside the frame to excite the field.</figcaption></figure>`;
-      if (p.figures && p.figures.length) h += `<div class="figs">${p.figures.map(F).join('')}</div>`;
-      if (p.links && p.links.length) h += `<p>${p.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join(' &ensp; ')}</p>`;
-    });
+    h += sub(`${n}.1`, r.org) + meta(r.role, `${r.where} · ${r.when}`) + list(r.items);
+    if (r.figures) h += figs(r.figures);
+    h += sub(`${n}.2`, 'Publications') + `<ol class="refs">${r.publications.map((p, i) => `<li><span>[${i + 1}]</span><span>${p}</span></li>`).join('')}</ol>`;
   }
   if (id === 'skills') {
     h += `<p>Tools and methods I have used in coursework, research and industry.</p>`;
@@ -166,7 +243,8 @@ function render(id) {
       <button type="button" class="mail" id="mail">${esc(S.email)} <span>click to copy</span></button>
       <div class="contact-row">${[['Email', 'mailto:' + S.email], ...S.links, ['CV (PDF)', S.cv]].map(([t, u]) => `<a href="${esc(u)}" ${/^http/.test(u) ? 'target="_blank" rel="noopener"' : ''}>${t} ↗</a>`).join('')}</div>`;
   }
-  const prev = n > 1 ? `<a href="#${IDS[n - 2]}">← ${n - 1}&ensp;${S.pins[n - 2][1]}</a>` : `<a href="#" data-home>← Figure 1</a>`;
+  const last = i => PAGED(IDS[i]) ? `#${IDS[i]}-${D[IDS[i]].pages.slice(-1)[0].id}` : `#${IDS[i]}`;
+  const prev = n > 1 ? `<a href="${last(n - 2)}">← ${n - 1}&ensp;${S.pins[n - 2][1]}</a>` : `<a href="#" data-home>← Figure 1</a>`;
   const next = n < IDS.length ? `<a href="#${IDS[n]}">${n + 1}&ensp;${S.pins[n][1]} →</a>` : `<a href="#" data-home>Figure 1 →</a>`;
   h += `<nav class="pager">${prev}<span class="pg">— ${n} —</span>${next}</nav>`;
   return h;
@@ -174,35 +252,51 @@ function render(id) {
 
 /* ------------------------------------------------------------ routing */
 const sheet = $('#sheet'), paper = $('#paper');
-let current = null;
-function open(id) {
+let current = null, currentKey = null;
+function open(id, pid) {
   if (live) { live.stop(); live = null; }
-  current = id;
+  const key = id + '-' + (pid || ''), same = current === id;
+  current = id; currentKey = key;
   const n = IDS.indexOf(id);
-  paper.innerHTML = render(id);
+  paper.innerHTML = render(id, pid);
   [...paper.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 14)));
-  $('#rh-l').textContent = `${n + 1} ${S.pins[n][1]}`;
+  paper.classList.toggle('turn', same);
+  const pg = pid && D[id].pages.find(p => p.id === pid);
+  $('#rh-l').textContent = pg ? `${n + 1}.${D[id].pages.indexOf(pg) + 1} ${S.pins[n][1]} · ${pg.short}` : `${n + 1} ${S.pins[n][1]}`;
   hydrate(paper);
   sheet.scrollTop = 0;
+  const t = $('.tabs [aria-current]', paper); if (t) t.scrollIntoView({ block: 'nearest', inline: 'center' });
   body.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
   if (gl) Chip.select(n);
   setHover(-1);
   const lc = $('#live', paper); if (lc) live = wave(lc);
   const m = $('#mail', paper);
   if (m) m.addEventListener('click', async () => { try { await navigator.clipboard.writeText(S.email); toast('Copied to clipboard'); } catch (e) { toast(S.email); } });
-  $$('[data-jump]', paper).forEach(a => a.addEventListener('click', e => { e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) sheet.scrollTo({ top: t.offsetTop - 80, behavior: RM ? 'auto' : 'smooth' }); }));
   setTimeout(() => sheet.focus({ preventScroll: true }), 50);
 }
 function close() {
-  current = null;
+  current = currentKey = null;
   body.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
   if (gl) Chip.select(-1);
   setTimeout(() => { if (!current && live) { live.stop(); live = null; } }, 900);
   layout();
 }
+function parse() {
+  const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('-');
+  const id = i < 0 ? h : h.slice(0, i), pid = i < 0 ? null : h.slice(i + 1);
+  if (!IDS.includes(id)) return null;
+  if (pid && !(PAGED(id) && D[id].pages.some(p => p.id === pid))) return [id, null];
+  return [id, pid];
+}
 function route() {
-  const id = location.hash.slice(1);
-  if (IDS.includes(id)) open(id); else if (current) close();
+  const r = parse();
+  if (r) open(r[0], r[1]); else if (current) close();
+}
+function step(d) {
+  const r = parse(); if (!r || !PAGED(r[0])) return;
+  const pages = D[r[0]].pages, k = r[1] ? pages.findIndex(p => p.id === r[1]) : -1, j = k + d;
+  if (j < -1 || j >= pages.length) return;
+  location.hash = j < 0 ? r[0] : `${r[0]}-${pages[j].id}`;
 }
 function home(e) {
   if (e) e.preventDefault();
@@ -216,8 +310,11 @@ document.addEventListener('click', e => { if (e.target.closest('[data-home]')) h
 $('#close').addEventListener('click', home);
 addEventListener('keydown', e => {
   if (e.target.closest('input,textarea')) return;
-  if (e.key === 'Escape' && current) home();
-  if (/^[1-6]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) location.hash = IDS[+e.key - 1];
+  if (e.key === 'Escape') { if (lb.classList.contains('on')) return unzoom(); if (current) home(); }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[1-6]$/.test(e.key)) location.hash = IDS[+e.key - 1];
+  if (current && e.key === 'ArrowRight') step(1);
+  if (current && e.key === 'ArrowLeft') step(-1);
 });
 theme(root.dataset.pkg || 'ceramic', true);
 route();

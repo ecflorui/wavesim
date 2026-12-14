@@ -20,9 +20,10 @@ const THEMES = {
 let renderer, scene, camera, root, float, pmrem, env, ground, keyL, hemi;
 let bodyMesh, lidMesh, markMesh, markTex, markCanvas;
 const solids = [], wires = [], navLeads = [], hits = [], fns = { hover: [], click: [], frame: [] };
-let theme = 'ceramic', hoverI = -1, selI = -1, mobile = false;
+let theme = 'ceramic', hoverI = -1, aimI = -1, selI = -1, mobile = false;
 const glow = new Float32Array(6);
-let yaw = 0, pitch = 0, vyaw = 0, dragYaw = 0, dragPitch = 0, mx = 0, my = 0;
+let yaw = 0, pitch = 0, vyaw = 0, dragPitch = 0, mx = 0, my = 0, spin = -.32, spd = 0, flick = 0;
+const TAU = Math.PI * 2, CRUISE = .3;
 
 function roundRect(h, r) {
   const s = new T.Shape();
@@ -213,12 +214,14 @@ Chip.init = (canvas) => {
 
   // interaction
   let down = null, moved = 0;
-  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: dragYaw, pitch: dragPitch }; moved = 0; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, lx: e.clientX, t: performance.now(), pitch: dragPitch }; flick = 0; moved = 0; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
   canvas.addEventListener('pointermove', e => {
     mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1;
     if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y; moved = Math.max(moved, Math.hypot(dx, dy));
-      dragYaw = T.MathUtils.clamp(down.yaw + dx * .008, -1.1, 1.1);
+      const now = performance.now(), ddx = e.clientX - down.lx;
+      spin += ddx * .008; flick = ddx * .008 / Math.max(.008, (now - down.t) / 1000);
+      down.lx = e.clientX; down.t = now;
       dragPitch = T.MathUtils.clamp(down.pitch + dy * .004, -.35, .45);
       return;
     }
@@ -229,6 +232,7 @@ Chip.init = (canvas) => {
   canvas.addEventListener('pointerleave', () => { if (!down && hoverI >= 0) fns.hover.forEach(f => f(-1)); });
   const up = e => {
     canvas.classList.remove('drag');
+    if (down && performance.now() - down.t < 90) spd = T.MathUtils.clamp(flick, -6, 6);
     if (down && moved < 6) { const i = pick(e); if (i >= 0) fns.click.forEach(f => f(i)); }
     down = null;
   };
@@ -241,13 +245,22 @@ Chip.init = (canvas) => {
   const loop = now => {
     requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last) / 1000), t = now / 1000; last = now;
-    if (!down) { dragYaw *= Math.pow(.12, dt); dragPitch *= Math.pow(.12, dt); }
+    if (!down) dragPitch *= Math.pow(.12, dt);
     vyaw *= Math.pow(.05, dt);
-    const lean = hoverI >= 0 ? (hoverI < 3 ? .12 : -.12) : 0;
-    const idle = RM ? 0 : Math.sin(t * .22) * .2;
-    const tyaw = -.32 + idle + dragYaw + lean + (down ? 0 : mx * .08);
+    if (!down) {
+      if (aimI >= 0) {
+        // turn the hovered pin's lead out toward its label, then hold
+        let d = (faceAngle(aimI) - spin) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
+        spd += (d * 3 - spd) * Math.min(1, dt * 6);
+      } else {
+        spd += ((RM || hoverI >= 0 ? 0 : CRUISE) - spd) * Math.min(1, dt * .9);
+      }
+      spin += spd * dt;
+    }
+    spin += vyaw * dt;
+    const tyaw = spin + (down ? 0 : mx * .08);
     const tpitch = dragPitch + (down ? 0 : my * .05);
-    yaw += (tyaw - yaw) * Math.min(1, dt * 4) + vyaw * dt;
+    yaw += (tyaw - yaw) * Math.min(1, dt * 8);
     pitch += (tpitch - pitch) * Math.min(1, dt * 4);
     root.rotation.y = yaw; root.rotation.x = pitch;
     float.position.y = RM ? 0 : Math.sin(t * .9) * .035;
@@ -271,7 +284,15 @@ Chip.setTheme = (name, quiet) => {
   applyTheme();
   if (!quiet) vyaw = 9;
 };
-Chip.hover = i => { hoverI = i; };
+Chip.hover = (i, aim) => { hoverI = i; aimI = aim ? i : -1; };
+/* the spin angle that puts lead i's tip furthest out on its label's side (0–2 left, 3–5 right), turned a little toward the viewer */
+const fv = new T.Vector3();
+function faceAngle(i) {
+  const m = navLeads[i];
+  fv.copy(m.userData.tip); m.userData.group.localToWorld(fv); root.worldToLocal(fv);
+  const left = i < 3, a = Math.atan2(fv.z, fv.x);   // world x = x cos(s) + z sin(s) is largest at s = a
+  return (left ? a + Math.PI : a) + (left ? .35 : -.35);
+}
 Chip.select = i => { selI = i; };
 Chip.on = (ev, f) => fns[ev].push(f);
 const v = new T.Vector3();
