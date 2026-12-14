@@ -44,7 +44,16 @@ if (gl) {
 
 /* labels + leader lines, laid out like a datasheet pinout */
 function layout() {
-  if (!gl || innerWidth <= 900) { pinEls.forEach(el => { el.style.transform = ''; }); return; }
+  const wrap = $('.chip-wrap');
+  if (innerWidth <= 900) {
+    // phones: fit the chip into the space between the header and the pin list
+    pinEls.forEach(el => { el.style.transform = ''; });
+    const top = $('.top').getBoundingClientRect().bottom, pins = $('.pins').getBoundingClientRect().top;
+    if (wrap && pins > top + 120) { wrap.style.top = top + 'px'; wrap.style.bottom = (innerHeight - pins + 6) + 'px'; }
+    return;
+  }
+  if (wrap) wrap.style.top = wrap.style.bottom = '';
+  if (!gl) return;
   const c = Chip.center(), W = innerWidth, H = innerHeight;
   const sp = Math.min(150, H * .17);
   pinEls.forEach((el, i) => {

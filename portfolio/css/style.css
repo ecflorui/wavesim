@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   font-variant:small-caps;letter-spacing:.05em;font-size:15px;color:var(--mute);background:var(--sheet);border-bottom:1px solid var(--hair);transition:background-color .6s}
 [data-pkg=blueprint] .runhead{background:#0d2a50}
 @media(min-width:1001px){.runhead{padding-top:70px}}
-@media(max-width:1000px){.open .top{opacity:0;pointer-events:none}.top{transition:opacity .4s}}
+@media(max-width:1000px){.open .top,.open .top>*{opacity:0;pointer-events:none}.top{transition:opacity .4s}}
 .x{min-height:40px;margin:-10px -4px -10px 0;font-variant:small-caps;letter-spacing:.05em;font-size:15px;color:var(--mute);transition:color .2s}
 .x:hover{color:var(--ink)}
 
