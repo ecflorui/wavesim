@@ -247,6 +247,7 @@ figcaption b{font-weight:400;font-variant:small-caps;letter-spacing:.05em;margin
 .an-wave3d canvas{display:block;width:100%;height:100%}
 .an-scan{--r:760/250}
 .an-jscm{--r:760/470}
+.an-cpu8{--r:760/440}
 .anim-svg{display:block;width:100%;height:100%;font-family:"CMU Serif",serif}
 .anim-svg .lab{fill:var(--mute);font-size:14px}
 .anim-svg .mid{text-anchor:middle}.anim-svg .end{text-anchor:end}
@@ -287,3 +288,20 @@ figcaption b{font-weight:400;font-variant:small-caps;letter-spacing:.05em;margin
 .frame[data-anim]{position:relative}
 .an-pause{position:absolute;right:8px;bottom:8px;width:30px;height:30px;padding:0;border:1px solid var(--mute);border-radius:50%;background:var(--sheet);color:var(--mute);font-size:11px;line-height:1;cursor:pointer;opacity:.5;transition:opacity .2s}
 .an-pause:hover,.an-pause:focus-visible{opacity:1;color:var(--ink)}
+
+.anim-svg.cpu .bus{stroke:var(--mute);stroke-width:6;stroke-linecap:round;opacity:.55}
+.anim-svg.cpu .val{fill:var(--ink);font:13px "CMU Typewriter Text",monospace}
+.anim-svg.cpu .wire{transition:stroke .3s,stroke-width .3s}
+.anim-svg.cpu .wire.on{stroke:var(--acc);stroke-width:2.4}
+.anim-svg.cpu .alu path{fill:var(--sheet);stroke:var(--mute);stroke-width:1;transition:stroke .3s,fill .3s}
+.anim-svg.cpu .alu.on path{stroke:var(--acc);fill:color-mix(in srgb,var(--acc) 10%,var(--sheet))}
+.anim-svg.cpu .cell{fill:none;stroke:var(--hair);stroke-width:1;transition:fill .3s,stroke .3s}
+.anim-svg.cpu .row.sel .cell{fill:color-mix(in srgb,var(--acc2) 18%,transparent);stroke:var(--acc2)}
+.anim-svg.cpu .row text{fill:var(--ink)}
+.anim-svg.cpu .lamp{fill:var(--sheet);stroke:var(--mute);stroke-width:1;transition:fill .3s,stroke .3s}
+.anim-svg.cpu .lamp.on{fill:var(--acc);stroke:var(--acc)}
+.anim-svg.cpu .clk.pulse{animation:cpuclk .5s ease-out}
+@keyframes cpuclk{from{stroke:var(--acc);stroke-width:2.4}to{stroke:var(--mute);stroke-width:1.2}}
+.anim-svg.cpu .byte{transition:transform .42s cubic-bezier(.5,0,.2,1),opacity .25s}
+.anim-svg.cpu .byte rect{fill:var(--acc);stroke:var(--sheet);stroke-width:2}
+.anim-svg.cpu .byte text{fill:var(--sheet);font:12px "CMU Typewriter Text",monospace}

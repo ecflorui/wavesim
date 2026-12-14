@@ -17,12 +17,7 @@ python3 -m http.server 8000
 - **CV:** put your PDF at `assets/resume.pdf`.
 - **Publication:** replace the placeholder citation in `sections.research.publications` once the paper is public.
 
-| Slot | Path |
-|---|---|
-| Portrait (4:5) | `assets/img/portrait.jpg` |
-| 8-bit CPU schematic | `assets/img/cpu8-main.png` |
-
-Figures already filled in: DFT die plots, ARM SoC architecture, waveform and routed layout, WaveSim live-view captures, the TI-Tanks PCB and sprites, the robot photo, and the UtSIM demo video (`assets/video/utsim-demo.mp4`, which plays with controls and has a poster frame). The Cadence page has no images by design: its designs are confidential, so it shows the flow, the tools and a results chart only.
+Every figure slot is filled: the portrait, DFT die plots, ARM SoC architecture, waveform and routed layout, WaveSim live-view captures, the TI-Tanks PCB and sprites, the robot photo, and the UtSIM demo video (`assets/video/utsim-demo.mp4`, which plays with controls and has a poster frame). The Cadence page has no images by design: its designs are confidential, so it shows the flow, the tools and a results chart only.
 
 ## Pages
 

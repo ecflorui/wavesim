@@ -383,7 +383,7 @@ window.SITE = {
               "The instruction register’s opcode selects ALU operations, loads and stores, and jumps; comparison flags drive conditional branches, enough to write loops in the custom assembly language.",
               "Programs are entered into RAM and stepped clock by clock, so the bus, registers and flags can be watched as each instruction executes."
             ] },
-            { figs: [{ src: "assets/img/cpu8-main.png", caption: "Top-level schematic in Logisim (screenshot to add)." }] }
+            { anim: "cpu8", caption: "The datapath, running one instruction. Each stepper step enables one part onto the shared bus and sets another from it: two fetch steps bring the instruction into IR, the decoder picks the operation, and the execute steps bring the operand into TMP and add it to the accumulator, setting the flags. Values are illustrative; the cycle repeats with a new operand." }
           ],
           links: [["Source (Logisim files)", "https://github.com/ecflorui/computerSim"]]
         },

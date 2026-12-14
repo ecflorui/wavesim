@@ -228,5 +228,185 @@ function jscm(box) {
   return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); }, recolor() {}, toggle() { return paused = !paused; } };
 }
 
-window.ANIM = { wave3d, scan, jscm };
+/* ---------------------------------------------------------------- 8-bit CPU datapath
+   The machine's parts on one shared bus, running an illustrative ADD through the stepper:
+   fetch (IAR → MAR, RAM → IR), decode, then execute (operand → TMP, ACC + TMP → ACC, flags).
+   Each step enables one register onto the bus and sets one or more registers off it. */
+function cpu8(box) {
+  const W = 760, H = 440, BY = 220;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'anim-svg cpu', role: 'img', 'aria-label': 'Animated datapath of the 8-bit CPU running one fetch–decode–execute cycle.' }, box);
+  const wires = el('g', {}, svg), parts = el('g', {}, svg), over = el('g', {}, svg);
+  const bin = v => { const s = (v & 255).toString(2).padStart(8, '0'); return s.slice(0, 4) + ' ' + s.slice(4); };
+  const hx = v => (v & 255).toString(16).toUpperCase().padStart(2, '0');
+  // bus
+  el('line', { x1: 24, y1: BY, x2: W - 24, y2: BY, class: 'bus' }, wires);
+  el('text', { x: 26, y: BY - 10, class: 'lab' }, wires).textContent = '8-bit bus';
+  function reg(name, x, y, w, h, stubX, stubY) {
+    const g = el('g', { class: 'node' }, parts);
+    el('rect', { x, y, width: w, height: h, rx: 3 }, g);
+    el('text', { x: x + 8, y: y + 15, class: 'sm k' }, g).textContent = name;
+    const v = el('text', { x: x + w / 2, y: y + h - 10, class: 'mid val' }, g);
+    let stub = null;
+    if (stubX != null) stub = el('line', { x1: stubX, y1: stubY, x2: stubX, y2: BY, class: 'wire' }, wires);
+    return { g, v, stub, x: stubX, y: stubY };
+  }
+  // top side: IAR, MAR → RAM, IR → decoder → control
+  const IAR = reg('IAR', 40, 140, 100, 46, 90, 186);
+  const MAR = reg('MAR', 160, 140, 100, 46, 210, 186);
+  const RAMg = el('g', { class: 'node' }, parts);
+  el('rect', { x: 280, y: 36, width: 140, height: 150, rx: 3 }, RAMg);
+  el('text', { x: 288, y: 51, class: 'sm k' }, RAMg).textContent = 'RAM 256 × 8';
+  const rows = [0, 1, 2, 3].map(i => {
+    const r = el('g', { class: 'row' }, RAMg);
+    el('rect', { x: 288, y: 64 + i * 28, width: 124, height: 22, rx: 2, class: 'cell' }, r);
+    const t = el('text', { x: 296, y: 80 + i * 28, class: 'sm' }, r);
+    return { r, t };
+  });
+  const RAM = { g: RAMg, stub: el('line', { x1: 350, y1: 186, x2: 350, y2: BY, class: 'wire' }, wires), x: 350, y: 186 };
+  el('path', { d: 'M260 163H280', class: 'wire arr' }, wires);
+  const IR = reg('IR', 450, 140, 110, 46, 505, 186);
+  const DEC = el('g', { class: 'node' }, parts);
+  el('rect', { x: 450, y: 56, width: 110, height: 52, rx: 3 }, DEC);
+  el('text', { x: 458, y: 71, class: 'sm k' }, DEC).textContent = '3×8 decoder';
+  const decOp = el('text', { x: 505, y: 97, class: 'mid val' }, DEC);
+  el('path', { d: 'M505 140V108', class: 'wire arr' }, wires);
+  el('path', { d: 'M560 82H590', class: 'wire arr' }, wires);
+  const CTL = el('g', { class: 'node' }, parts);
+  el('rect', { x: 590, y: 36, width: 146, height: 150, rx: 3 }, CTL);
+  el('text', { x: 598, y: 51, class: 'sm k' }, CTL).textContent = 'clock · stepper';
+  const clk = el('path', { d: 'M604 92h10v-16h12v16h12v-16h12v16h12v-16h12v16h12v-16h12v16h10', class: 'wire clk' }, CTL);
+  const lamps = [1, 2, 3, 4, 5, 6].map(i => {
+    const cx = 608 + (i - 1) * 22;
+    const c = el('circle', { cx, cy: 128, r: 8, class: 'lamp' }, CTL);
+    el('text', { x: cx, y: 155, class: 'mid sm k' }, CTL).textContent = i;
+    return c;
+  });
+  el('text', { x: 663, y: 176, class: 'mid sm k' }, CTL).textContent = 'enable / set';
+  // bottom side: TMP → BUS 1 → ALU ← bus, ALU → ACC → bus, flags
+  const TMP = reg('TMP', 40, 254, 100, 46, 90, 254);
+  const B1 = el('g', { class: 'node' }, parts);
+  el('rect', { x: 40, y: 320, width: 100, height: 34, rx: 3 }, B1);
+  el('text', { x: 90, y: 342, class: 'mid sm k' }, B1).textContent = 'BUS 1';
+  el('path', { d: 'M90 300V320', class: 'wire arr' }, wires);
+  const bIn = el('path', { d: 'M140 337H176V346H200', class: 'wire' }, wires);
+  const aIn = el('path', { d: `M170 ${BY}V290H200`, class: 'wire' }, wires);
+  const ALU = el('g', { class: 'node alu' }, parts);
+  el('path', { d: 'M200 262L320 292V350L200 380V336L214 321L200 306Z' }, ALU);
+  el('text', { x: 278, y: 300, class: 'mid sm k' }, ALU).textContent = 'ALU';
+  const aluOp = el('text', { x: 278, y: 330, class: 'mid val' }, ALU);
+  el('text', { x: 208, y: 294, class: 'sm k' }, ALU).textContent = 'A';
+  el('text', { x: 208, y: 356, class: 'sm k' }, ALU).textContent = 'B';
+  const aOut = el('path', { d: 'M320 320H360', class: 'wire arr' }, wires);
+  const ACC = reg('ACC', 360, 297, 100, 46, 410, 297);
+  const FL = el('g', { class: 'node' }, parts);
+  el('rect', { x: 500, y: 254, width: 236, height: 100, rx: 3 }, FL);
+  el('text', { x: 508, y: 269, class: 'sm k' }, FL).textContent = 'flags';
+  const flags = ['carry', 'a > b', 'equal', 'zero'].map((n, i) => {
+    const cx = 532 + i * 58;
+    const c = el('circle', { cx, cy: 302, r: 9, class: 'lamp' }, FL);
+    el('text', { x: cx, y: 334, class: 'mid sm k' }, FL).textContent = n;
+    return c;
+  });
+  const fWire = el('path', { d: 'M260 366V392H618V354', class: 'wire d' }, wires);
+  const note = el('text', { x: W / 2, y: 428, class: 'se mid' }, svg);
+  // the moving byte
+  const pk = el('g', { class: 'byte' }, over);
+  el('rect', { x: -26, y: -12, width: 52, height: 24, rx: 12 }, pk);
+  const pkT = el('text', { y: 5, class: 'mid' }, pk);
+  pk.style.opacity = 0;
+
+  // machine state
+  const OPS = ['ADD', 'ADD', 'ADD'];
+  let iar = 5, mar = 0, acc = 0x11, tmp = 0, irOp = '', irA = 0, opnd = 0x2D, addr = 0x1A, fl = [0, 0, 0, 0];
+  const mem = {};
+  function show() {
+    IAR.v.textContent = bin(iar); MAR.v.textContent = bin(mar); TMP.v.textContent = bin(tmp); ACC.v.textContent = bin(acc);
+    IR.v.textContent = irOp ? `${irOp} ${hx(irA)}h` : '—';
+    const list = [iar - 1, iar, addr].filter((a, i, s) => a >= 0 && s.indexOf(a) === i).slice(0, 4);
+    rows.forEach((r, i) => {
+      const a = list[i];
+      if (a == null) { r.t.textContent = ''; r.r.classList.remove('sel'); return; }
+      const v = mem[a];
+      r.t.textContent = `${hx(a)}h  ${typeof v === 'string' ? v : v != null ? hx(v) + 'h' : '··'}`;
+      r.r.classList.toggle('sel', a === mar);
+    });
+    flags.forEach((c, i) => c.classList.toggle('on', !!fl[i]));
+  }
+  function load() {
+    mem[iar] = `ADD ${hx(addr)}h`; mem[addr] = opnd;
+  }
+  load(); show();
+
+  let run = true, paused = false, timers = [], step = 0;
+  const later = (ms, f) => { const id = setTimeout(() => { timers = timers.filter(t => t !== id); if (run) f(); }, ms); timers.push(id); };
+  const lit = [];
+  function light(...xs) { xs.forEach(x => { if (!x) return; x.classList.add('on'); lit.push(x); }); }
+  function clear() { lit.splice(0).forEach(x => x.classList.remove('on')); }
+  // move the byte along: source stub → bus → destination stub
+  function move(val, sx, sy, dx, dy, done) {
+    pkT.textContent = val;
+    pk.style.transition = 'none'; pk.style.transform = `translate(${sx}px,${sy}px)`; pk.style.opacity = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      pk.style.transition = '';
+      pk.style.opacity = 1; pk.style.transform = `translate(${sx}px,${BY}px)`;
+      later(420, () => { pk.style.transform = `translate(${dx}px,${BY}px)`; });
+      later(420 + 120 + Math.abs(dx - sx) * 1.6, () => { pk.style.transform = `translate(${dx}px,${dy}px)`; });
+      later(420 + 120 + Math.abs(dx - sx) * 1.6 + 460, () => { pk.style.opacity = 0; done && done(); });
+    }));
+  }
+  const STEP = [
+    () => { // 1: IAR → MAR, IAR + 1
+      note.textContent = 'Step 1 · fetch: IAR enables onto the bus, MAR sets from it';
+      light(IAR.g, IAR.stub, MAR.g, MAR.stub);
+      move(hx(iar) + 'h', 90, 186, 210, 186, () => { mar = iar; iar = (iar + 1) & 255; show(); });
+    },
+    () => { // 2: RAM → IR
+      note.textContent = 'Step 2 · fetch: RAM at MAR enables, IR sets; IAR has moved on';
+      light(RAMg, RAM.stub, IR.g, IR.stub);
+      move('ADD', 350, 186, 505, 186, () => { irOp = 'ADD'; irA = addr; decOp.textContent = 'ADD'; light(DEC); show(); });
+    },
+    () => { // 3: IR address → MAR
+      note.textContent = 'Step 3 · decode: the 3×8 decoder picks ADD; the address goes to MAR';
+      light(DEC, IR.g, IR.stub, MAR.g, MAR.stub);
+      move(hx(irA) + 'h', 505, 186, 210, 186, () => { mar = irA; show(); });
+    },
+    () => { // 4: RAM → TMP
+      note.textContent = 'Step 4 · execute: the operand comes off the bus into TMP';
+      light(RAMg, RAM.stub, TMP.g, TMP.stub);
+      move(hx(mem[mar]) + 'h', 350, 186, 90, 254, () => { tmp = mem[mar]; show(); });
+    },
+    () => { // 5: ACC → ALU A, TMP → B, result → ACC
+      note.textContent = 'Step 5 · execute: ACC → ALU input A, TMP → B; A + B latches into ACC';
+      aluOp.textContent = 'A + B';
+      light(ACC.g, ACC.stub, ALU, aIn, bIn, B1, TMP.g);
+      move(hx(acc) + 'h', 410, 297, 170, 290, () => {
+        const a = acc, b = tmp, s = a + b;
+        acc = s & 255; fl = [s > 255, a > b, a === b, (s & 255) === 0];
+        light(aOut, fWire); show();
+      });
+    },
+    () => { // 6: reset
+      note.textContent = 'Step 6 · the stepper resets; the next instruction is fetched from IAR';
+      aluOp.textContent = '';
+      // set up the next pass: a new operand somewhere in RAM
+      addr = 0x10 + (Math.random() * 0x30 | 0); opnd = Math.random() * 120 | 0; load(); show();
+    }
+  ];
+  function tick() {
+    if (!run) return;
+    if (paused) { later(250, tick); return; }
+    clear();
+    lamps.forEach((l, i) => l.classList.toggle('on', i === step));
+    clk.classList.remove('pulse'); void clk.getBBox(); clk.classList.add('pulse');
+    STEP[step]();
+    const dwell = step === 5 ? 1700 : 2500;
+    step = (step + 1) % 6;
+    if (step === 0) { decOp.textContent = ''; }
+    later(dwell, tick);
+  }
+  later(500, tick);
+  return { stop() { run = false; timers.forEach(clearTimeout); }, recolor() {}, toggle() { return paused = !paused; } };
+}
+
+window.ANIM = { wave3d, scan, jscm, cpu8 };
 })();
