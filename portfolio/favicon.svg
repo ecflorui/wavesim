@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .lead{fill:#b8b6b0}.body{fill:#1d1d20}.dot{fill:#d1b06c}
+    @media (prefers-color-scheme: dark){.lead{fill:#c9c7c1}.body{fill:#2a2a2e;stroke:#8b8984;stroke-width:1}}
+  </style>
+  <g class="lead">
+    <rect x="17" y="3" width="4" height="9" rx="1"/><rect x="26" y="3" width="4" height="9" rx="1"/><rect x="35" y="3" width="4" height="9" rx="1"/><rect x="44" y="3" width="4" height="9" rx="1"/>
+    <rect x="17" y="52" width="4" height="9" rx="1"/><rect x="26" y="52" width="4" height="9" rx="1"/><rect x="35" y="52" width="4" height="9" rx="1"/><rect x="44" y="52" width="4" height="9" rx="1"/>
+    <rect x="3" y="17" width="9" height="4" rx="1"/><rect x="3" y="26" width="9" height="4" rx="1"/><rect x="3" y="35" width="9" height="4" rx="1"/><rect x="3" y="44" width="9" height="4" rx="1"/>
+    <rect x="52" y="17" width="9" height="4" rx="1"/><rect x="52" y="26" width="9" height="4" rx="1"/><rect x="52" y="35" width="9" height="4" rx="1"/><rect x="52" y="44" width="9" height="4" rx="1"/>
+  </g>
+  <rect class="body" x="10" y="10" width="44" height="44" rx="4"/>
+  <circle class="dot" cx="19" cy="19" r="3.2"/>
+</svg>
