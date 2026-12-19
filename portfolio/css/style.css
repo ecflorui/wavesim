@@ -319,3 +319,5 @@ figcaption b{font-weight:400;font-variant:small-caps;letter-spacing:.05em;margin
 .anim-svg.cov .nm{fill:var(--ink)}
 .anim-svg.cov .bs{fill:var(--acc)}.anim-svg.cov .bi{fill:var(--acc2);opacity:.85}
 .anim-svg.cov .ls{stroke:var(--acc);stroke-width:2.6}.anim-svg.cov .li{fill:none;stroke:var(--acc2);stroke-width:1.6}
+.an-fish{--r:5/3}
+.an-fish canvas{display:block;width:100%;height:100%;image-rendering:pixelated}

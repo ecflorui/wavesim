@@ -493,5 +493,144 @@ function cover(box) {
   return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); }, recolor() {}, toggle() { return paused = !paused; } };
 }
 
-window.ANIM = { wave3d, scan, jscm, cpu8, cover };
+/* ---------------------------------------------------------------- Fish n' Ships world generator
+   The project's two terrain methods, re-run in the browser on its own 100 × 60 grid:
+   a cellular automaton (born at ≥ 6 live neighbours, dies at ≤ 3), then octave Perlin noise
+   cut into ocean / beach / land / mountain at the project's thresholds. Ships and fish then
+   move over the water to suggest the game it was building toward. */
+function fish(box) {
+  const cv = document.createElement('canvas'); box.append(cv);
+  const ctx = cv.getContext('2d');
+  const GW = 100, GH = 60, S = 3, PW = GW * S, PH = GH * S;
+  const off = document.createElement('canvas'); off.width = PW; off.height = PH;
+  const oc = off.getContext('2d'), img = oc.createImageData(PW, PH), px = img.data;
+  const C = {
+    alive: [66, 160, 72], dead: [44, 86, 196],
+    deep: [24, 58, 124], sea: [36, 86, 162], shallow: [64, 126, 190], beach: [222, 202, 142],
+    land: [88, 150, 70], hill: [62, 118, 54], mount: [138, 136, 128], snow: [232, 232, 226],
+    hull: [112, 70, 40], sail: [246, 244, 236], wake: [120, 170, 214], fish: [170, 232, 240]
+  };
+  // seeded RNG and 2D Perlin noise (Ken Perlin's improved noise, 2D)
+  let rnd;
+  const seedRng = s => { rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  let perm;
+  function mkPerm() { const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = rnd() * (i + 1) | 0; [p[i], p[j]] = [p[j], p[i]]; } perm = p.concat(p); }
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10), lerp = (t, a, b) => a + t * (b - a);
+  const grad = (h, x, y) => { const g = h & 7, u = g < 4 ? x : y, v = g < 4 ? y : x; return ((g & 1) ? -u : u) + ((g & 2) ? -2 * v : 2 * v); };
+  function noise(x, y) {
+    const X = Math.floor(x) & 255, Y = Math.floor(y) & 255; x -= Math.floor(x); y -= Math.floor(y);
+    const u = fade(x), v = fade(y), a = perm[X] + Y, b = perm[X + 1] + Y;
+    return lerp(v, lerp(u, grad(perm[a], x, y), grad(perm[b], x - 1, y)), lerp(u, grad(perm[a + 1], x, y - 1), grad(perm[b + 1], x - 1, y - 1))) * .5;
+  }
+  function octave(x, y, o = 7, pers = .5) { let t = 0, f = 1, a = 1, m = 0; for (let i = 0; i < o; i++) { t += noise(x * f, y * f) * a; m += a; a *= pers; f *= 2; } return t / m; }
+
+  let ca = new Uint8Array(GW * GH), terr = new Uint8Array(GW * GH), hgt = new Float32Array(GW * GH);
+  const W_ = 0, B_ = 1, L_ = 2, M_ = 3;
+  function caInit() { for (let i = 0; i < ca.length; i++) ca[i] = rnd() * 100 > 53 ? 0 : 1; }
+  function caStep() {
+    const n = new Uint8Array(ca.length);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      let c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, Y = y + dy; if (X >= 0 && X < GW && Y >= 0 && Y < GH) c += ca[Y * GW + X]; }
+      const i = y * GW + x; n[i] = !ca[i] && c >= 6 ? 1 : ca[i] && c <= 3 ? 0 : ca[i];
+    }
+    ca = n;
+  }
+  function genTerrain() {
+    mkPerm(); const ox = rnd() * 50, oy = rnd() * 50;
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      const v = octave(ox + 4.2 * x / GW, oy + 2.6 * y / GH) + .02, i = y * GW + x; hgt[i] = v;
+      terr[i] = v >= .24 ? M_ : v >= .075 ? L_ : v >= .035 ? B_ : W_;
+    }
+  }
+  const water = (x, y) => x >= 0 && x < GW && y >= 0 && y < GH && terr[y * GW + x] === W_;
+  const randWater = () => { for (let k = 0; k < 400; k++) { const x = rnd() * GW | 0, y = rnd() * GH | 0; if (water(x, y) && water(x + 1, y) && water(x - 1, y)) return [x, y]; } return [1, 1]; };
+  let ships = [], schools = [];
+  function spawn() {
+    ships = [0, 1, 2].map(() => { const [x, y] = randWater(); return { x, y, dx: rnd() < .5 ? 1 : -1, dy: 0, trail: [] }; });
+    schools = [0, 1, 2, 3].map(() => { const [x, y] = randWater(); return { x, y, f: [0, 1, 2, 3].map(() => [rnd() * 4 - 2, rnd() * 4 - 2]) }; });
+  }
+  function stepShip(s) {
+    const ok = (dx, dy) => (dx || dy) && water(s.x + dx, s.y + dy);
+    if (!ok(s.dx, s.dy) || rnd() < .06) {
+      const opts = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (ok(dx, dy) && !(dx === -s.dx && dy === -s.dy)) opts.push([dx, dy]);
+      if (!opts.length) { s.dx = -s.dx; s.dy = -s.dy; return; }
+      [s.dx, s.dy] = opts[rnd() * opts.length | 0];
+    }
+    s.trail.unshift([s.x, s.y]); s.trail.length = Math.min(s.trail.length, 7);
+    s.x += s.dx; s.y += s.dy;
+  }
+  function stepFish(sc) {
+    const dx = (rnd() * 3 | 0) - 1, dy = (rnd() * 3 | 0) - 1; if (water(sc.x + dx * 2, sc.y + dy * 2)) { sc.x += dx; sc.y += dy; }
+    sc.f.forEach(f => { f[0] = Math.max(-2.5, Math.min(2.5, f[0] + rnd() - .5)); f[1] = Math.max(-2, Math.min(2, f[1] + rnd() - .5)); });
+  }
+  // drawing
+  const put = (x, y, c, a = 1) => { if (x < 0 || y < 0 || x >= PW || y >= PH) return; const o = (y * PW + x) * 4; px[o] += (c[0] - px[o]) * a; px[o + 1] += (c[1] - px[o + 1]) * a; px[o + 2] += (c[2] - px[o + 2]) * a; px[o + 3] = 255; };
+  const cell = (x, y, c) => { for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = ((y * S + j) * PW + x * S + i) * 4; px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255; } };
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  function terrColor(i) {
+    const v = hgt[i], t = terr[i];
+    if (t === W_) return v < -.1 ? C.deep : v < .0 ? C.sea : C.shallow;
+    if (t === B_) return C.beach;
+    if (t === L_) return v > .17 ? C.hill : C.land;
+    return v > .32 ? C.snow : C.mount;
+  }
+  function drawCA() { for (let i = 0; i < ca.length; i++) cell(i % GW, i / GW | 0, ca[i] ? C.alive : C.dead); }
+  function drawTerrain(blend) {
+    for (let i = 0; i < terr.length; i++) cell(i % GW, i / GW | 0, blend < 1 ? mix(ca[i] ? C.alive : C.dead, terrColor(i), blend) : terrColor(i));
+  }
+  function drawLife(t) {
+    schools.forEach(sc => sc.f.forEach(([fx, fy], k) => { const x = Math.round((sc.x + fx) * S + 1), y = Math.round((sc.y + fy) * S + 1); if (water(Math.round(sc.x + fx), Math.round(sc.y + fy))) { const a = .55 + .45 * Math.sin(t * 6 + k * 2); put(x, y, C.fish, a); put(x + 1, y, C.fish, a); put(x - 1, y, C.fish, a * .6); } }));
+    ships.forEach(s => {
+      s.trail.forEach(([x, y], k) => { const a = .6 * (1 - k / 7); for (let i = 0; i < 3; i++) put(x * S + i, y * S + 3, C.wake, a * (i === 1 ? 1 : .6)); });
+      const bx = s.x * S - 3, by = s.y * S - 3, f = s.dx < 0 ? -1 : 1, X = i => f > 0 ? bx + i : bx + 8 - i;
+      for (let i = 0; i < 9; i++) put(X(i), by + 5, C.hull);
+      for (let i = 1; i < 8; i++) put(X(i), by + 6, C.hull);
+      for (let i = 2; i < 7; i++) put(X(i), by + 7, C.hull);
+      for (let j = 0; j < 5; j++) put(X(4), by + j, C.hull, .9);
+      [[3, 0], [3, 1], [2, 1], [3, 2], [2, 2], [1, 2], [3, 3], [2, 3], [1, 3], [0, 3], [5, 1], [5, 2], [6, 2], [5, 3], [6, 3], [7, 3]].forEach(([i, j]) => put(X(i), by + j, C.sail));
+    });
+  }
+  // phases of one cycle (seconds)
+  const T_RAND = 1.0, T_GEN = .7, GENS = 5, T_CA = T_RAND + T_GEN * GENS, T_FADE = 1.4, T_SAIL = 12, CYCLE = T_CA + 1.0 + T_FADE + T_SAIL;
+  let t = 0, gens = 0, label = '', raf, run = true, vis = true, paused = false, last = performance.now(), tick = 0, seed = (Math.random() * 1e9) | 0;
+  function newCycle() { seedRng(seed++); caInit(); gens = 0; genTerrain(); spawn(); }
+  newCycle();
+  const io = visible(box, v => { vis = v; });
+  function resize() { const r = box.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(1, r.width * d | 0); cv.height = Math.max(1, r.height * d | 0); }
+  const ro = new ResizeObserver(() => { resize(); render(); }); ro.observe(box);
+  function render() {
+    const tt = t % CYCLE;
+    if (tt < T_CA + 1.0) { drawCA(); }
+    else if (tt < T_CA + 1.0 + T_FADE) drawTerrain((tt - T_CA - 1.0) / T_FADE);
+    else { drawTerrain(1); drawLife(t); }
+    oc.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, cv.width, cv.height);
+    // caption pill
+    const d = cv.width / 760, fs = Math.max(11, 13 * d);
+    ctx.font = `${fs}px "CMU Typewriter Text", monospace`;
+    const w = ctx.measureText(label).width + fs * 1.4, h = fs * 2;
+    ctx.fillStyle = 'rgba(10,14,22,.62)'; ctx.fillRect(10 * d, cv.height - h - 10 * d, w, h);
+    ctx.fillStyle = '#f4f2ec'; ctx.fillText(label, 10 * d + fs * .7, cv.height - 10 * d - h / 2 + fs * .36);
+  }
+  function frame(now) {
+    if (!run) return; raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!vis || paused) return;
+    const prev = t % CYCLE; t += dt; const tt = t % CYCLE;
+    if (tt < prev) newCycle();
+    if (tt < T_RAND) label = 'random seed · 53% land';
+    else if (tt < T_CA + 1.0) { const g = Math.min(GENS, Math.floor((tt - T_RAND) / T_GEN) + 1); while (gens < g) { caStep(); gens++; } label = `cellular automaton · generation ${gens}`; }
+    else if (tt < T_CA + 1.0 + T_FADE) label = 'octave Perlin noise · 7 octaves';
+    else {
+      label = 'ocean · beach · land · mountain';
+      tick += dt; if (tick > .14) { tick = 0; ships.forEach(stepShip); if (rnd() < .5) schools.forEach(stepFish); }
+    }
+    render();
+  }
+  resize(); raf = requestAnimationFrame(frame);
+  return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); }, recolor() {}, toggle() { return paused = !paused; } };
+}
+
+window.ANIM = { wave3d, scan, jscm, cpu8, cover, fish };
 })();
