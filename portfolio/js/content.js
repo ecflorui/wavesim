@@ -464,7 +464,7 @@ window.SITE = {
           id: "tanks",
           short: "TI-Tanks",
           title: "TI-Tanks: A Two-Player Game on a Microcontroller and Custom PCB",
-          meta: "C++, ARM assembly, KiCad · ECE 319H, with Connor McDonald · Mar. – May 2025",
+          meta: "C++, ARM assembly, KiCad · ECE 319H, with a partner · Mar. – May 2025",
           abstract:
             "A top-down two-player tank battle on the TI MSPM0G3507 (Arm Cortex-M0+) with a color LCD, analog controls and sound, assembled on a custom PCB we designed in KiCad.",
           body: [
@@ -527,7 +527,7 @@ window.SITE = {
             "Three shorter projects: one of the first full programs I wrote, and two hackathon builds with friends. Each is a quick sketch of what it does and how it was made.",
           body: [
             { h: "Fish n’ Ships: generating a world" },
-            { p: "One of the first full projects I built, as the spring practicum for Advanced Computer Science at LASA with Sawyer Prescott. The goal was a game set on an ocean of islands, so the first job was generating the world. We tried two methods in C++ with SFML. A <em>cellular automaton</em> starts from random noise and smooths it into coastlines: an empty cell becomes land when at least six of its eight neighbours are land, and land erodes to water when three or fewer are. <em>Perlin noise</em>, summed over seven octaves, gives smoother, more natural terrain, which we cut at fixed heights into ocean, beach, land and mountain." },
+            { p: "One of the first full projects I built, as the spring practicum for Advanced Computer Science at LASA, with a partner. The goal was a game set on an ocean of islands, so the first job was generating the world. We tried two methods in C++ with SFML. A <em>cellular automaton</em> starts from random noise and smooths it into coastlines: an empty cell becomes land when at least six of its eight neighbours are land, and land erodes to water when three or fewer are. <em>Perlin noise</em>, summed over seven octaves, gives smoother, more natural terrain, which we cut at fixed heights into ocean, beach, land and mountain." },
             { anim: "fish", caption: "Both generators re-run live in your browser on the project’s 100 × 60 grid: random seed, five automaton generations, then a fresh Perlin map. The ships and fish are a sketch of the game the world was built for. Each cycle uses a new seed." },
             { h: "RecipEase: recipes from what is in your kitchen" },
             { p: "My first hackathon, HackTX 2024, with a team of four in 25 hours. You sign in, pick the ingredients you have, your dietary restrictions and a cuisine, and RecipEase suggests recipes, each with step-by-step instructions and nutrition information. A pantry remembers your ingredients between visits. Built in Python with Streamlit for the interface and sign-in, Groq’s LLM API to generate the recipes, and SQLite for users and history; we also started a TensorFlow model for adding pantry items from a photo." },
