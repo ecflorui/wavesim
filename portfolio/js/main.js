@@ -236,9 +236,12 @@ function render(id, pid) {
     h += `<nav class="tabs" aria-label="${title} pages"><a href="#${id}" ${k < 0 ? 'aria-current="page"' : ''}>Contents</a>${pages.map((p, j) =>
       `<a href="#${id}-${p.id}" ${j === k ? 'aria-current="page"' : ''}><span class="no">${n}.${j + 1}</span>${p.short}</a>`).join('')}</nav>`;
     if (k < 0) {
-      h += `<h1><span class="no">${n}</span>${title}</h1><p class="lede">${sec.intro}</p>`;
+      h += `<h1><span class="no">${n}</span>${title}</h1>`;
+      if (sec.org) h += meta(sec.role + ', ' + sec.org, `${sec.where} · ${sec.when}`) + `<p class="abstract"><b>Abstract</b>—${sec.abstract}</p>`;
+      h += `<p class="lede">${sec.intro}</p>`;
       h += `<ol class="toc big">${pages.map((p, j) => `<li><a href="#${id}-${p.id}"><span class="row"><span class="no">${n}.${j + 1}</span><span class="tt">${p.short}</span><span class="dots"></span><span class="pn">${p.when || (p.meta ? p.meta.split('·').pop().trim() : '')}</span></span>
         <span class="ds">${p.role ? `${p.role} · ${p.where}` : p.title}</span></a></li>`).join('')}</ol>`;
+      if (sec.publications) h += sub(`${n}.${pages.length + 1}`, 'Publications and presentations') + `<ol class="refs" id="refs">${sec.publications.map((p, i) => `<li><span>[${i + 1}]</span><span>${p}</span></li>`).join('')}</ol>`;
       const prevS = n > 1 ? `<a href="#${IDS[n - 2]}">← ${n - 1}&ensp;${S.pins[n - 2][1]}</a>` : `<a href="#" data-home>← Figure 1</a>`;
       h += `<nav class="pager">${prevS}<span class="pg">— ${n} —</span><a href="#${id}-${pages[0].id}">${n}.1&ensp;${pages[0].short} →</a></nav>`;
       return h;
@@ -269,12 +272,6 @@ function render(id, pid) {
     h += sub(`${n}.2`, 'Coursework');
     h += `<p>Courses taken in residence at UT Austin, limited to mathematics and engineering.</p>`;
     h += Tb(a.courses, true);
-  }
-  if (id === 'research') {
-    const r = D.research;
-    h += meta(r.role + ', ' + r.org, `${r.where} · ${r.when}`) + `<p class="abstract"><b>Abstract</b>—${r.abstract}</p>`;
-    h += blocks(r.body, String(n));
-    h += `<h3><span class="no">${n}.${r.body.filter(b => b.h).length + 1}</span>Publications</h3>` + `<ol class="refs">${r.publications.map((p, i) => `<li><span>[${i + 1}]</span><span>${p}</span></li>`).join('')}</ol>`;
   }
   if (id === 'skills') {
     h += `<p>Tools and methods I have used in coursework, research and industry.</p>`;

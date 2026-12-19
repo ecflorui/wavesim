@@ -305,3 +305,17 @@ figcaption b{font-weight:400;font-variant:small-caps;letter-spacing:.05em;margin
 .anim-svg.cpu .byte{transition:transform .42s cubic-bezier(.5,0,.2,1),opacity .25s}
 .anim-svg.cpu .byte rect{fill:var(--acc);stroke:var(--sheet);stroke-width:2}
 .anim-svg.cpu .byte text{fill:var(--sheet);font:12px "CMU Typewriter Text",monospace}
+.an-cover{--r:760/400}
+.anim-svg.cov .pat{fill:none;stroke-width:1;stroke-dasharray:2 4;opacity:.45}
+.anim-svg.cov .pat.s{stroke:var(--acc)}.anim-svg.cov .pat.i{stroke:var(--acc2)}
+.anim-svg.cov .ws{fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round}
+.anim-svg.cov .wi{fill:none;stroke:var(--acc2);stroke-width:1.6;stroke-linecap:round}
+.anim-svg.cov .mast{stroke:var(--ink);stroke-width:1.2}
+.anim-svg.cov .ant{fill:var(--ink)}
+.anim-svg.cov .k{fill:var(--mute)}.anim-svg.cov .sm{fill:var(--ink)}
+.anim-svg.cov .dotp{fill:var(--sheet);stroke:var(--mute);stroke-width:1.4;transition:fill .25s,stroke .25s}
+.anim-svg.cov .bob .dotp{stroke:var(--acc)}
+.anim-svg.cov .ping .dotp{fill:var(--mute)}.anim-svg.cov .bob.ping .dotp{fill:var(--acc)}
+.anim-svg.cov .nm{fill:var(--ink)}
+.anim-svg.cov .bs{fill:var(--acc)}.anim-svg.cov .bi{fill:var(--acc2);opacity:.85}
+.anim-svg.cov .ls{stroke:var(--acc);stroke-width:2.6}.anim-svg.cov .li{fill:none;stroke:var(--acc2);stroke-width:1.6}

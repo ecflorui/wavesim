@@ -408,5 +408,90 @@ function cpu8(box) {
   return { stop() { run = false; timers.forEach(clearTimeout); }, recolor() {}, toggle() { return paused = !paused; } };
 }
 
-window.ANIM = { wave3d, scan, jscm, cpu8 };
+/* ---------------------------------------------------------------- covert link by shaped interference
+   A two-element, half-wavelength array. The message uses weights that add up toward Bob;
+   the interference uses weights that cancel toward Bob. Wavefronts leave Alice and are drawn
+   with each signal's real array-factor gain in each direction. Illustrative, not measured. */
+function cover(box) {
+  const W = 760, H = 400, X0 = 64, Y0 = 190;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'anim-svg cov', role: 'img', 'aria-label': 'Animated diagram: a two-antenna transmitter beams a message toward Bob while sending interference with a null toward Bob, so eavesdroppers elsewhere hear mostly interference.' }, box);
+  const rad = d => d * Math.PI / 180, TB = rad(14);
+  const u = th => Math.PI / 2 * (Math.sin(th) - Math.sin(TB));
+  const gS = th => Math.cos(u(th)) ** 2, gI = th => Math.sin(u(th)) ** 2; // normalised power gains
+  const P = (r, th) => [X0 + r * Math.cos(th), Y0 - r * Math.sin(th)];
+  const rings = el('g', {}, svg), top = el('g', {}, svg);
+  // faint pattern outlines (polar plots) so the shape reads even between wavefronts
+  const pat = (g, R, cls) => { const a = []; for (let d = -80; d <= 80; d += 2) { const th = rad(d), p = P(40 + R * g(th), th); a.push(p.map(v => v.toFixed(1)).join(',')); } el('polyline', { points: a.join(' '), class: 'pat ' + cls }, rings); };
+  pat(gS, 240, 's'); pat(gI, 190, 'i');
+  // Alice: two antennas
+  el('line', { x1: X0, y1: Y0 - 14, x2: X0, y2: Y0 + 14, class: 'mast' }, top);
+  [Y0 - 14, Y0 + 14].forEach(y => el('circle', { cx: X0, cy: y, r: 4, class: 'ant' }, top));
+  el('text', { x: X0 - 8, y: Y0 + 42, class: 'lab' }, top).textContent = 'Alice';
+  el('text', { x: X0 - 8, y: Y0 + 58, class: 'sm k' }, top).textContent = '2 antennas';
+  // receivers
+  const who = [
+    { n: 'Bob', th: TB, r: 500, bob: true },
+    { n: 'Willie', th: rad(58), r: 168 },
+    { n: 'Willie', th: rad(-32), r: 300 },
+    { n: 'Willie', th: rad(-20), r: 470 }
+  ].map(w => {
+    const [x, y] = P(w.r, w.th), g = el('g', { class: 'rx' + (w.bob ? ' bob' : '') }, top);
+    el('circle', { cx: x, cy: y, r: 7, class: 'dotp' }, g);
+    const s = gS(w.th), i = gI(w.th), sinr = 10 * Math.log10(s / (i + .02));
+    const lx = x + 14, ly = y - 18;
+    el('text', { x: lx, y: ly, class: 'lab nm' }, g).textContent = w.n;
+    // two little bars: message vs interference heard here
+    el('rect', { x: lx, y: ly + 6, width: 70 * s + 1, height: 5, class: 'bs' }, g);
+    el('rect', { x: lx, y: ly + 14, width: 70 * i + 1, height: 5, class: 'bi' }, g);
+    el('text', { x: lx, y: ly + 34, class: 'sm k' }, g).textContent = w.bob ? 'decodes the message' : sinr < 3 ? 'buried in interference' : 'weak, noisy copy';
+    return { g, x, y };
+  });
+  // legend
+  const lg = el('g', {}, top);
+  el('line', { x1: 30, y1: 352, x2: 58, y2: 352, class: 'ls' }, lg); el('text', { x: 66, y: 356, class: 'sm' }, lg).textContent = 'message';
+  el('path', { d: 'M30 374q3.5 -5 7 0t7 0t7 0t7 0', class: 'li' }, lg); el('text', { x: 66, y: 378, class: 'sm' }, lg).textContent = 'interference';
+  // expanding wavefronts
+  const N = 4, PERIOD = 3.2, RMAX = 720;
+  // a wavefront is drawn as short arc segments, grouped into three opacity bands by the gain in that direction
+  function seg(path, r, inBand, wig) {
+    let d = '';
+    for (let deg = -80; deg < 80; deg += 4) {
+      if (!inBand(rad(deg + 2))) continue;
+      const pts = []; for (let e = deg; e <= deg + 4; e += 1) { const w = wig ? Math.sin(e * 1.3 + r * .06) * 4 : 0; pts.push(P(r + w, rad(e))); }
+      d += 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+    }
+    path.setAttribute('d', d);
+  }
+  const bands = [.15, .45, .8], lims = [[.04, .3], [.3, .65], [.65, 1.01]];
+  const waves = [];
+  for (let k = 0; k < N; k++) waves.push({
+    ph: k / N,
+    S: bands.map(b => el('path', { class: 'ws', 'stroke-opacity': b }, rings)),
+    I: bands.map(b => el('path', { class: 'wi', 'stroke-opacity': b }, rings))
+  });
+  const band = (g, lo, hi) => th => { const v = g(th); return v >= lo && v < hi; };
+  let t = 0, last = performance.now(), raf, run = true, vis = true, paused = false;
+  const io = visible(box, v => { vis = v; });
+  function frame(now) {
+    if (!run) return; raf = requestAnimationFrame(frame);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!vis || paused) return;
+    t += dt;
+    waves.forEach(w => {
+      const f = ((t / PERIOD) + w.ph) % 1, r = 30 + f * RMAX, fade = f < .1 ? f / .1 : 1 - Math.max(0, f - .7) / .3;
+      w.S.forEach((p, k) => { seg(p, r, band(gS, ...lims[k]), false); p.style.opacity = fade; });
+      w.I.forEach((p, k) => { seg(p, r + 9, band(gI, ...lims[k]), true); p.style.opacity = fade; });
+    });
+    // pulse a receiver when a wavefront passes it
+    who.forEach(o => {
+      const d = Math.hypot(o.x - X0, o.y - Y0);
+      const hit = waves.some(w => Math.abs(30 + (((t / PERIOD) + w.ph) % 1) * RMAX - d) < 10);
+      o.g.classList.toggle('ping', hit);
+    });
+  }
+  raf = requestAnimationFrame(frame);
+  return { stop() { run = false; cancelAnimationFrame(raf); io.disconnect(); }, recolor() {}, toggle() { return paused = !paused; } };
+}
+
+window.ANIM = { wave3d, scan, jscm, cpu8, cover };
 })();

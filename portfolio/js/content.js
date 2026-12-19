@@ -204,24 +204,97 @@ window.SITE = {
       when: "Jul. 2025 – present",
       abstract:
         "In the lab I work where wireless systems meet GPUs: running neural networks inside a real-time 5G stack, building simulation tools, and testing learned policies on real radios.",
-      body: [
-        { h: "A live AI-native 5G demo" },
-        { p: "For the Brooklyn AI-Native 6G Summit, the lab is building a live hardware demo with InterDigital of <em>JSCM</em> closed-loop CSI feedback. In today’s 5G, a phone reports the downlink channel to the base station as an index into a standard codebook (Type-I). When the uplink gets noisy, that report is lost and throughput falls off a cliff. JSCM instead has a neural encoder on the phone turn its channel estimate into analog latents that ride on the same uplink resource, and a decoder at the base station rebuild the precoder from them. As the uplink degrades, the precoder gets noisier rather than disappearing, so throughput slopes down instead of collapsing." },
-        { anim: "jscm", caption: "One cycle of the closed loop (top), and the comparison the demo is built to show (bottom). Two phones share one emulated channel and one feedback budget; only the encoding differs. The curves are schematic, after the demo proposal, not measurements." },
-        { list: [
-          "<em>Platform.</em> OpenAirInterface on NVIDIA’s Sionna Research Kit running on a DGX Spark, three USRP X410 radios (a 4T4R base station and two phones), and a Keysight PROPSIM channel emulator that gives both phones a bit-identical channel.",
-          "<em>My part.</em> Integrating C hooks into the OAI physical layer, with lock-free ring buffers between the real-time stack and CUDA/TensorRT inference, so the encoder and decoder run inside the loop.",
-          "<em>Budget.</em> The latents fit in 64 complex resource elements of a PUCCH format-2 report, and the planned closed loop is about 5&thinsp;ms, which is dominated by waiting for TDD uplink and downlink slots rather than by compute."
-        ] },
-        { h: "UtSIM: wireless coverage in a real city" },
-        { p: "UtSIM is an interactive tool I built on NVIDIA Sionna RT. You place base stations on a map of the UT Austin campus, set transmit power, noise floor, SNR threshold and carrier frequency, and it ray-traces coverage through the actual buildings. It is now used as a teaching aid in undergraduate wireless courses." },
-        { figs: [{ src: "assets/video/utsim-demo.mp4", type: "video", controls: true, poster: "assets/img/utsim-poster.jpg", caption: "UtSIM demo: placing base stations on campus, changing radio parameters, and computing coverage with Sionna RT.", wide: true, ratio: "1280/658" }] },
-        { h: "Covert communication with a digital twin" },
-        { p: "I co-authored an IEEE MILCOM 2026 submission on reinforcement learning for covert wireless communication. A policy is trained in a digital twin of the radio environment and then deployed on a hardware-in-the-loop testbed built from USRPs and a channel emulator." }
+      intro: "Four threads of work in the lab, each on its own page. Citations in the text point to the list below.",
+      pages: [
+        {
+          id: "jscm",
+          short: "AI-native 6G demo",
+          title: "AI-Native CSI Feedback, Live on Real Radios",
+          meta: "OpenAirInterface, CUDA / TensorRT, USRP X410 · with InterDigital · 2026",
+          abstract:
+            "With InterDigital, the lab built a live hardware demo of <em>JSCM</em> closed-loop channel feedback, in which a neural network replaces the codebook a phone uses to tell the base station what its channel looks like. We presented it at the Brooklyn 6G Summit [<a href=\"#research\">2</a>]. My part was getting the neural networks to run inside the real-time 5G stack.",
+          body: [
+            { h: "The idea" },
+            { p: "In today’s 5G, a phone reports the downlink channel to the base station as an index into a standard codebook (Type-I). When the uplink gets noisy, that report is lost and throughput falls off a cliff. JSCM instead has a neural encoder on the phone turn its channel estimate into analog latents that ride on the same uplink resource, and a decoder at the base station rebuild the precoder from them. As the uplink degrades, the precoder gets noisier rather than disappearing, so throughput slopes down instead of collapsing." },
+            { anim: "jscm", caption: "One cycle of the closed loop (top), and the comparison the demo is built to show (bottom). Both phones share one emulated channel and one feedback budget; only the encoding differs. The curves are schematic, not measurements." },
+            { h: "The testbed" },
+            { p: "The base station and the phone each run on their own host and drive a USRP X410 software radio. Between the radios, a Keysight PROPSIM FS16 channel emulator plays back channels ray-traced in Keysight RaySim from a 3D scene of central Helsinki, so every run sees the same realistic city multipath, for up to four users." },
+            { table: {
+              caption: "Testbed hardware",
+              head: ["Part", "What it is"],
+              rows: [
+                ["Hosts (base station and UE)", "NVIDIA RTX A4000 GPU, 20-core Intel Xeon W7-2475X, Mellanox ConnectX-6 network card"],
+                ["Radios", "NI / Ettus USRP X410 software-defined radios"],
+                ["Channel", "Keysight PROPSIM FS16 emulator, four UEs and four antennas"],
+                ["Scene", "Channel impulse responses ray-traced in Keysight RaySim from a Helsinki city model"],
+                ["Stack", "OpenAirInterface 5G, with the networks running in CUDA / TensorRT"]
+              ]
+            }, wrap: true },
+            { figs: [{ src: "assets/img/raysim-helsinki.jpg", caption: "The RaySim scene: ray paths from the base station on a rooftop to four users in a Helsinki square. These channels are what the emulator replays between the radios.", wide: true, ratio: "1400/1000" }] },
+            { h: "My part" },
+            { list: [
+              "Integrating C hooks into the OpenAirInterface physical layer, with lock-free ring buffers between the real-time stack and CUDA / TensorRT inference, so the encoder and decoder run inside the loop without stalling it.",
+              "Working to the budget: the latents fit in 64 complex resource elements of one PUCCH format-2 report, and a full closed loop takes about 5&thinsp;ms, set mostly by waiting for TDD uplink and downlink slots rather than by compute."
+            ] }
+          ],
+          links: []
+        },
+        {
+          id: "utsim",
+          short: "UtSIM",
+          title: "UtSIM: Wireless Coverage in a Real City",
+          meta: "Python, NVIDIA Sionna RT · teaching tool",
+          abstract:
+            "UtSIM is an interactive tool I built on NVIDIA Sionna RT. You place base stations on a map of the UT Austin campus, set transmit power, noise floor, SNR threshold and carrier frequency, and it ray-traces coverage through the actual buildings. It is now used as a teaching aid in undergraduate wireless courses.",
+          body: [
+            { figs: [{ src: "assets/video/utsim-demo.mp4", type: "video", controls: true, poster: "assets/img/utsim-poster.jpg", caption: "UtSIM demo: placing base stations on campus, changing radio parameters, and computing coverage with Sionna RT.", wide: true, ratio: "1280/658" }] },
+            { h: "Why ray tracing" },
+            { p: "Textbook path-loss formulas treat a city as an average. Ray tracing follows actual reflections and diffractions off actual buildings, so students can see why a base station on one corner covers a quad while one across the street leaves it dark, and how coverage shrinks as the carrier frequency rises." }
+          ],
+          links: []
+        },
+        {
+          id: "covert",
+          short: "Learning covert links",
+          title: "Learning Covert Communication in a Digital Twin",
+          meta: "Reinforcement learning, Sionna, USRP · co-author · 2026",
+          abstract:
+            "Covert communication means sending a message without an eavesdropper being able to detect or decode it. I co-authored a paper [<a href=\"#research\">1</a>] in which a reinforcement-learning policy learns how to transmit covertly inside a digital twin of the radio environment, and is then deployed on a hardware-in-the-loop testbed built from USRPs and a channel emulator.",
+          body: [
+            { h: "Why a digital twin" },
+            { p: "A learned policy needs thousands of trials, and running them over the air is slow and hard to repeat. A digital twin, a ray-traced copy of the real site, lets the policy train safely and quickly on realistic channels. The same channels then drive a channel emulator wired to real radios, which tests whether what was learned in simulation survives real hardware." }
+          ],
+          links: []
+        },
+        {
+          id: "superposition",
+          short: "Hiding in interference",
+          title: "Covert Communication by Shaping Interference",
+          meta: "Physical-layer security, beamforming, Sionna, USRP · ongoing",
+          abstract:
+            "Ongoing work on physical-layer security: instead of encrypting a message, shape what the radio transmits so that only the intended receiver can make sense of it. A transmitter sends its message on top of deliberately structured interference, aimed so that the interference cancels where the receiver is and drowns the signal out everywhere else, even for eavesdroppers whose positions it does not know.",
+          body: [
+            { anim: "cover", caption: "The idea, drawn for a two-antenna transmitter (Alice). The message (solid) is beamformed toward Bob; the interference (wavy) is sent with a null pointed at Bob. Bob hears the message cleanly, while listeners in other directions (Willies) hear it buried under interference. The patterns are those of an ideal two-element array, for illustration only." },
+            { h: "The questions" },
+            { list: [
+              "How should the message and the interference be shaped so the message gets through only at the intended receiver?",
+              "Does that still hold when the transmitter’s view of the channel is imperfect, and when real multipath from buildings bends the interference out of shape?",
+              "Can a learning-based optimizer find good transmit settings from data, using a digital twin as a safe, realistic place to train before going on air?"
+            ] },
+            { h: "What I have learned" },
+            { list: [
+              "<em>Beamforming and null steering:</em> how a few antennas with the right phases add a signal up in one direction and cancel it in another, and how sharp, or fragile, those nulls are.",
+              "<em>The sim-to-real gap:</em> a null that is perfect in simulation can fill in on hardware from channel-estimation error and radio impairments, so ideas have to be checked on real radios, not only in simulation.",
+              "<em>Working across the stack:</em> moving between ray-traced simulation in Sionna, channel-emulator testbeds and software radios, and keeping all three describing the same scene."
+            ] }
+          ],
+          links: []
+        }
       ],
-      /* Replace with the real citation once it's public. */
+      /* Replace with the real citations once they're public. */
       publications: [
-        "Co-author. Digital-twin reinforcement learning for covert wireless communication. <em>Submitted to IEEE MILCOM</em>, 2026."
+        "Co-author. Digital-twin reinforcement learning for covert wireless communication. <em>Submitted to IEEE MILCOM</em>, 2026.",
+        "Conference presentation (live demonstration). UT Austin and InterDigital, <em>6G@UT demo</em>: AI-native closed-loop CSI feedback on a hardware testbed. <em>Brooklyn 6G Summit</em>, 2026."
       ]
     },
 
