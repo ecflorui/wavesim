@@ -16,6 +16,7 @@
 window.SITE = {
   name: "Krish Singh",
   part: "KS-2027",
+  tagline: ["ECE at UT Austin", "digital and physical design", "graduating Dec. 2027"],
   affiliation: "Electrical & Computer Engineering · The University of Texas at Austin",
   email: "cout.krishsingh@gmail.com",
   cv: "assets/resume.pdf",                       // drop your PDF here
@@ -29,7 +30,7 @@ window.SITE = {
   pins: [
     ["about", "About", "abstract & coursework"],
     ["experience", "Experience", "Longhorn Silicon · Cadence"],
-    ["research", "Research", "AI-native 5G · GPU tools"],
+    ["research", "Research", "AI-native 6G · GPU tools"],
     ["projects", "Projects", "silicon, simulators, CUDA"],
     ["skills", "Skills", "tools & languages"],
     ["contact", "Contact", "correspondence"]
@@ -38,8 +39,11 @@ window.SITE = {
   sections: {
     /* ------------------------------------------------------------------ about */
     about: {
-      abstract:
-        "I study Electrical and Computer Engineering at The University of Texas at Austin. My work sits between the transistor and the program: physical design and timing closure of digital ICs, design for test, GPU computing, and computer architecture. This summer at Cadence I took a mixed-signal SoC and a RISC-V core from RTL to a signed-off GDSII database on SkyWater 130&thinsp;nm; on Longhorn Silicon’s physical-design team I added scan test to a student-built neural-processing chip. I am looking for roles in digital design, physical design, and GPU or CPU architecture.",
+      abstract: [
+        "I study Electrical and Computer Engineering at The University of Texas at Austin. My work sits between the transistor and the program: physical design and timing closure of digital ICs, design for test, GPU computing, and computer architecture.",
+        "In summer 2026 I was a digital IC design intern at Cadence, taking designs from RTL to a signed-off layout. Since fall 2026 I have been on Longhorn Silicon’s physical-design team, where I added scan test to a student-built neural-processing chip."
+      ],
+      seeking: "Internships and new-graduate roles in digital design, physical design, and GPU or CPU architecture.",
       terms: "VLSI, physical design, static timing analysis, design for test, CUDA, computer architecture",
       portrait: { src: "assets/img/portrait.jpg", caption: "The author." },
       education: [
@@ -85,7 +89,7 @@ window.SITE = {
           where: "UT Austin",
           when: "Fall 2026 – present",
           abstract:
-            "Longhorn Silicon is a student organization at UT Austin that takes real designs to tape-out. This term the team is implementing Google’s open-source <em>CoralNPU</em> neural-processing core on the SkyWater 130&thinsp;nm process, inside ChipFoundry’s Double-Wide OpenFrame multi-project wafer, using a Cadence Genus / Innovus flow. My part was design for test: adding muxed-scan DFT to the synthesis flow so every flip-flop on the chip can be shifted, captured and observed by a tester, then measuring what that costs in area, power, timing and routing.",
+            "Longhorn Silicon is a student organization at UT Austin that takes real designs to tape-out. Since fall 2026 the team has been implementing Google’s open-source <em>CoralNPU</em> neural-processing core on the SkyWater 130&thinsp;nm process, inside ChipFoundry’s Double-Wide OpenFrame multi-project wafer, using a Cadence Genus / Innovus flow. My part was design for test: adding muxed-scan DFT to the synthesis flow so every flip-flop on the chip can be shifted, captured and observed by a tester, then measuring what that costs in area, power, timing and routing.",
           body: [
             { h: "What scan insertion is" },
             { p: "Muxed scan puts a 2-to-1 multiplexer in front of each flip-flop. In functional mode the flop loads its normal data; with <code>scan_en</code> high it loads the previous flop’s output instead, so every register on the die links into long shift registers. A tester shifts a pattern in, pulses the clock once to capture the logic’s response, and shifts the result out. Automatic test-pattern generation (ATPG) uses this to find manufacturing defects." },
@@ -100,10 +104,10 @@ window.SITE = {
             ] },
             { chart: {
               kind: "bar",
-              caption: "Share of flip-flops that are scannable after mapping, per run. Run 1 had the clock gates’ test enable tied off; later runs drive it from <code>scan_en</code>",
+              caption: "Share of flip-flops that are scannable after mapping: two synthesis runs, then physical synthesis. Run 1 had the clock gates’ test enable tied off; later runs drive it from <code>scan_en</code>",
               unit: "%",
               max: 100,
-              data: [["Run 1 (synthesis)", 0.5], ["Run 2 (synthesis)", 100], ["Physical synthesis", 100]]
+              data: [["Run 1", 0.5], ["Run 2", 100], ["Physical", 100]]
             } },
             { chart: {
               kind: "hbar",
@@ -126,7 +130,7 @@ window.SITE = {
                 ["Early-route overflow H / V", "1.41 / 4.53%", "2.25 / 5.07%", "+0.8 / +0.5 pt"]
               ]
             } },
-            { p: "Scan went in clean and timing did not move. The cost is about 6% area, mostly in register-heavy blocks such as the matrix-engine register files, and about 12% estimated power, which matters most because power integrity was already the design’s tightest margin. Congestion rose slightly and evenly with no new hotspot. Because Genus already orders chains by placement (11–18&thinsp;µm between neighbouring flops, about 1.5&thinsp;m of scan wire in total), later chain reordering has little left to recover." },
+            { p: "Scan went in clean and timing did not move. The cost is about 6% area, mostly in register-heavy blocks such as the matrix-engine register files, and about 12% estimated power, which matters most because power integrity was already the design’s tightest margin. Congestion rose slightly and evenly with no new hotspot. Because Genus already orders chains by placement (11–18&thinsp;µm between neighboring flops, about 1.5&thinsp;m of scan wire in total), later chain reordering has little left to recover." },
             { figs: [
               { src: "assets/img/dft-die.jpg", caption: "All eight scan chains drawn on the placed die. Each long chain snakes through two to five regions of the core.", plate: true },
               { src: "assets/img/dft-util.jpg", caption: "Placement utilization, DFT minus golden. The extra area is spread across the core rather than piling up in one place.", plate: true }
@@ -149,35 +153,32 @@ window.SITE = {
           where: "San Jose, CA",
           when: "May – Aug. 2026",
           abstract:
-            "A summer on the digital team taking designs from RTL to a signed-off layout with Cadence’s digital implementation flow on the SkyWater 130&thinsp;nm PDK: first a mixed-signal SoC with analog hard macros, then a larger open-source RISC-V core. The designs and data are confidential, so this page describes the work and the tools rather than the designs themselves.",
+            "A summer on the digital team taking two designs, a smaller one and then a larger one, from RTL to a signed-off layout with Cadence’s digital implementation flow. The designs and data are confidential, so this page describes the work and the tools in general terms, with rounded results.",
           body: [
             { h: "The flow" },
             { flow: ["RTL", "Synthesis", "Floorplan", "Placement", "Clock tree", "Routing", "Signoff"] },
-            { p: "I ran every stage myself, first on the SoC and then on the core, inside a template-driven flow environment that replaces hand-written Tcl with modular, scripted flow steps. Once each design closed, I went back over it for power, performance and area (PPA)." },
-            { h: "Problems I worked through" },
+            { p: "I ran every stage myself on both designs, inside a template-driven flow environment that replaces hand-written Tcl with modular, scripted flow steps. Once each design closed, I went back over it for power, performance and area (PPA)." },
+            { h: "What I worked on" },
             { list: [
-              "<em>Constraints.</em> Diagnosed timing paths that no implementation could close because I/O delays in the constraints exceeded the clock period. I first tried timing exceptions, then argued for realistic constraints instead.",
-              "<em>Design for test.</em> Scan insertion found almost no scannable flops. I traced the cause to an architectural clock gate whose test enable wasn’t controllable, fixed the test-mode definition in the flow, and restored full scannability.",
-              "<em>Timing closure.</em> Closed post-route setup with targeted path groups and ECO cell swaps (higher drive strength and faster cell variants), and automated the analysis with a small Python STA tool.",
-              "<em>Physical cleanup.</em> Cleared antenna violations with diode insertion and layer hopping, max-transition and max-capacitance DRVs with ECO repeater insertion, and missing power-stripe vias found in rail analysis.",
-              "<em>Exploration.</em> After closure I pushed for higher clock frequencies and set up Cadence Cerebrus, an ML-driven flow optimizer, distributing its scenarios across an LSF cluster and tuning its cost weights toward power. I also tried iSpatial physical synthesis and IR-drop analysis."
+              "<em>Constraints.</em> Traced timing paths that would not close back to the constraints themselves, and made the case for more realistic ones.",
+              "<em>Design for test.</em> Debugged low scan coverage and restored it by correcting the test setup in the flow.",
+              "<em>Timing closure.</em> Closed post-route timing with path groups and ECO cell swaps, and automated the analysis with a small Python tool.",
+              "<em>Physical cleanup.</em> Cleared antenna, transition, capacitance and power-grid violations on the way to signoff.",
+              "<em>Exploration.</em> After closure, pushed for higher clock frequencies and used Cadence Cerebrus, an ML-driven flow optimizer, to search for lower power."
             ] },
             { h: "Results" },
             { chart: {
               kind: "hbar",
-              caption: "Selected PPA changes, relative to each design’s starting point (signs as measured; lower power and area and higher slack are better)",
+              caption: "Approximate change in power from each design’s starting point, rounded to the nearest 5% (lower is better)",
               unit: "%",
               signed: true,
               data: [
-                ["SoC · power", -46.3],
-                ["SoC · area", -5.3],
-                ["SoC · critical-path slack", 6.1],
-                ["Core · power, my tuned flow", -5.2],
-                ["Core · power, Cerebrus-tuned", -12.1],
-                ["Core · area, warm start", -3.2]
+                ["First design", -45],
+                ["Second, hand-tuned", -5],
+                ["Second, Cerebrus", -10]
               ]
             } },
-            { p: "I also raised the core’s clock from 50 to 200&thinsp;MHz and signed off a DRC-clean database. I presented the work, with the case studies above, at the team’s final design review." },
+            { p: "The second design also closed at a much higher clock frequency than it started with, and finished DRC-clean. I presented the work at the team’s final design review." },
             { h: "Tools" },
             { table: {
               caption: "Tools used",
@@ -309,17 +310,23 @@ window.SITE = {
           meta: "C++17, CUDA, Python · ECE 379K team project · Sep. – Dec. 2026",
           abstract:
             "WaveSim simulates sound spreading through a closed 3D room: pulses expand, reflect off the walls and interfere. The same physics runs four ways (a serial CPU reference, a multithreaded CPU version, CUDA on an NVIDIA A100, and a hybrid in which the CPU and GPU each own part of the room) so we could measure exactly how much parallel hardware buys, and prove every version gives the same answer. I worked across all of it, mainly the CPU and GPU code.",
+          key: [
+            ["35×", "faster than one CPU core, end to end, at 256³"],
+            ["5.4×", "faster end to end at 128³ (target: 5×)"],
+            ["87×", "faster inside the simulation loop at 128³"],
+            ["2.6 × 10⁻⁶", "maximum relative error against the CPU"]
+          ],
           body: [
-            { anim: "wave3d", caption: "A 44³ version of the WaveSim update running live in your browser: pressure on three orthogonal slices through the room, positive in one colour and negative in the other. Pulses expand, reflect off the rigid walls and interfere. Drag to turn the box; click to fire a new pulse." },
+            { anim: "wave3d", caption: "A 44³ version of the WaveSim update running live in your browser: pressure on three orthogonal slices through the room, positive in one color and negative in the other. Pulses expand, reflect off the rigid walls and interfere. Drag to turn the box; click to fire a new pulse." },
             { h: "The physics" },
             { p: "Pressure obeys the wave equation. Finite-difference time-domain (FDTD) leapfrog stepping with a 7-point Laplacian gives one update per cell per step:" },
             { eq: "<i>p</i><span class=ss><span><i>n</i>+1</span><span><i>ijk</i></span></span> = 2<i>p</i><span class=ss><span><i>n</i></span><span><i>ijk</i></span></span> − <i>p</i><span class=ss><span><i>n</i>−1</span><span><i>ijk</i></span></span> + <i>C</i><sup>2</sup> Δ<sub><i>h</i></sub><i>p</i><span class=ss><span><i>n</i></span><span><i>ijk</i></span></span>,&emsp; <i>C</i> = <i>c</i>Δ<i>t</i>/Δ<i>x</i> = 0.5" },
-            { p: "The first two terms keep each cell moving the way it was going; the Laplacian pulls it toward its six neighbours. The scheme is stable only for <i>C</i> ≤ 1/√3 ≈ 0.577 in 3D; a test runs it at 0.6 and watches the checkerboard mode blow up. Our benchmark is 128³ = 2.1 million cells for 1,000 steps: 2.1 billion updates, with a 2&thinsp;kHz Ricker pulse as the source." },
+            { p: "The first two terms keep each cell moving the way it was going; the Laplacian pulls it toward its six neighbors. The scheme is stable only for <i>C</i> ≤ 1/√3 ≈ 0.577 in 3D; a test runs it at 0.6 and watches the checkerboard mode blow up. Our benchmark is 128³ = 2.1 million cells for 1,000 steps: 2.1 billion updates, with a 2&thinsp;kHz Ricker pulse as the source." },
             { live: true },
 
             { h: "Four backends, one kernel" },
             { list: [
-              "<em>Shared physics.</em> The update, source and indexing live in one header compiled as <code>__host__ __device__</code>, so the CPU and GPU cannot disagree on the formula; neighbours are summed in a fixed order so both round alike.",
+              "<em>Shared physics.</em> The update, source and indexing live in one header compiled as <code>__host__ __device__</code>, so the CPU and GPU cannot disagree on the formula; neighbors are summed in a fixed order so both round alike.",
               "<em>Serial CPU reference.</em> x-fastest layout, k→j→i loops for sequential memory access, three buffers rotated by pointer swap. About 0.75 billion cell updates per second on one core: the answer key every other backend is checked against.",
               "<em>CUDA.</em> One thread per cell in 32×4×4 blocks, so each warp reads 32 consecutive floats in one coalesced load. Fields stay on the GPU for the whole run, and stream ordering replaces per-step synchronization.",
               "<em>Hybrid CPU–GPU.</em> The room is split along z; each slab keeps one ghost plane per side, and the CPU and GPU step concurrently and swap one boundary plane each way per step. Built against an abstract slab, the split runs with two CPU slabs and must equal the serial solver bit for bit, which tested the decomposition before any GPU time.",
@@ -337,10 +344,10 @@ window.SITE = {
               head: ["Design choice", "Why"],
               rows: [
                 ["One thread per cell, 32×4×4 blocks, 4,096 blocks", "x is innermost, so a warp reads 32 consecutive floats: one 128-byte coalesced load"],
-                ["Three 8.4&thinsp;MB fields stay on the GPU", "25&thinsp;MB fits in the 40&thinsp;MB L2, so neighbouring rows are reused; nothing crosses PCIe between steps"],
+                ["Three 8.4&thinsp;MB fields stay on the GPU", "25&thinsp;MB fits in the 40&thinsp;MB L2, so neighboring rows are reused; nothing crosses PCIe between steps"],
                 ["Two kernels per step on one stream", "stream order replaces synchronization; the host just rotates three pointers"],
                 ["Read-only inputs, one writer per cell", "race-free with no atomics; coincident sources are summed by one thread in CPU order"],
-                ["Shared <code>update_cell()</code>", "the CPU and GPU compile the same formula and sum neighbours in the same order"]
+                ["Shared <code>update_cell()</code>", "the CPU and GPU compile the same formula and sum neighbors in the same order"]
               ]
             }, wrap: true },
             { p: "The kernel does about 11 floating-point operations for every 12 bytes it moves, roughly 0.9 flops per byte against the 12.5 the A100 needs to be compute-bound, so it is limited by memory bandwidth. Nsight Compute agreed: memory throughput at 63% of peak against 53% for the SMs, about 600&thinsp;GB/s from DRAM, a 59% L2 hit rate and 78% achieved occupancy." },
@@ -350,7 +357,7 @@ window.SITE = {
               "Meanwhile the CPU updates its own slab, the bottom <i>N</i> layers.",
               "Wait for the GPU, then swap one boundary plane each way (64&thinsp;KB at 128³) into the other side’s ghost layer."
             ] },
-            { p: "Only the current field’s ghosts need refreshing, because the update reads neighbours only from “now” and reads “prev” only at the cell itself." },
+            { p: "Only the current field’s ghosts need refreshing, because the update reads neighbors only from “now” and reads “prev” only at the cell itself." },
             { h: "Results" },
             { chart: {
               caption: "End-to-end A100 speedup over one EPYC core, by grid size (1,000 steps, setup included)",
@@ -435,7 +442,7 @@ window.SITE = {
           title: "An 8-bit CPU from Logic Gates",
           meta: "Logisim · personal project · May – Jul. 2025",
           abstract:
-            "A complete 8-bit computer designed in Logisim from the bottom up, with its own instruction set and assembly language, built one abstraction layer at a time from latches to a running stored-program machine.",
+            "An 8-bit computer designed in Logisim from the bottom up, with its own instruction set and assembly language, worked out one abstraction layer at a time from latches to a stored-program design.",
           body: [
             { h: "Built from the bottom up" },
             { table: {
@@ -450,11 +457,11 @@ window.SITE = {
                 ["System", "shared 8-bit bus with accumulator, temp and instruction registers"]
               ]
             }, wrap: true },
-            { h: "How it runs" },
+            { h: "How it is designed to run" },
             { list: [
               "A stepper divides each instruction into fetch and execute steps. On each step the decoder enables exactly one register onto the shared bus and latches one or more registers off it.",
               "The instruction register’s opcode selects ALU operations, loads and stores, and jumps; comparison flags drive conditional branches, enough to write loops in the custom assembly language.",
-              "Programs are entered into RAM and stepped clock by clock, so the bus, registers and flags can be watched as each instruction executes."
+              "Programs are meant to be entered into RAM and stepped clock by clock, with the bus, registers and flags visible at every step."
             ] },
             { anim: "cpu8", caption: "The datapath, running one instruction. Each stepper step enables one part onto the shared bus and sets another from it: two fetch steps bring the instruction into IR, the decoder picks the operation, and the execute steps bring the operand into TMP and add it to the accumulator, setting the flags. Values are illustrative; the cycle repeats with a new operand." }
           ],
@@ -527,7 +534,7 @@ window.SITE = {
             "Three shorter projects: one of the first full programs I wrote, and two hackathon builds with friends. Each is a quick sketch of what it does and how it was made.",
           body: [
             { h: "Fish n’ Ships: generating a world" },
-            { p: "One of the first full projects I built, as the spring practicum for Advanced Computer Science at LASA, with a partner. The goal was a game set on an ocean of islands, so the first job was generating the world. We tried two methods in C++ with SFML. A <em>cellular automaton</em> starts from random noise and smooths it into coastlines: an empty cell becomes land when at least six of its eight neighbours are land, and land erodes to water when three or fewer are. <em>Perlin noise</em>, summed over seven octaves, gives smoother, more natural terrain, which we cut at fixed heights into ocean, beach, land and mountain." },
+            { p: "One of the first full projects I built, as the spring practicum for Advanced Computer Science at LASA, with a partner. The goal was a game set on an ocean of islands, so the first job was generating the world. We tried two methods in C++ with SFML. A <em>cellular automaton</em> starts from random noise and smooths it into coastlines: an empty cell becomes land when at least six of its eight neighbors are land, and land erodes to water when three or fewer are. <em>Perlin noise</em>, summed over seven octaves, gives smoother, more natural terrain, which we cut at fixed heights into ocean, beach, land and mountain." },
             { anim: "fish", caption: "Both generators re-run live in your browser on the project’s 100 × 60 grid: random seed, five automaton generations, then a fresh Perlin map. The ships and fish are a sketch of the game the world was built for. Each cycle uses a new seed." },
             { h: "RecipEase: recipes from what is in your kitchen" },
             { p: "My first hackathon, HackTX 2024, with a team of four in 25 hours. You sign in, pick the ingredients you have, your dietary restrictions and a cuisine, and RecipEase suggests recipes, each with step-by-step instructions and nutrition information. A pantry remembers your ingredients between visits. Built in Python with Streamlit for the interface and sign-in, Groq’s LLM API to generate the recipes, and SQLite for users and history; we also started a TensorFlow model for adding pantry items from a photo." },
@@ -550,7 +557,7 @@ window.SITE = {
     },
 
     skills: [
-      ["Languages", "C, C++, CUDA, Python, Verilog, SystemVerilog, VHDL, TCL, Bash, ARM assembly"],
+      ["Languages", "C, C++, CUDA, Python, Verilog, SystemVerilog, VHDL, Tcl, Bash, ARM assembly"],
       ["EDA tools", "Genus, Innovus, Cerebrus, Voltus, Tempus, Design Compiler, VCS, Vivado, Logisim, KiCad"],
       ["Methods", "STA, floorplanning, CTS, place & route, DFT scan insertion, ECO, DRC signoff"],
       ["Parallel computing", "CUDA, multithreading, Nsight Systems / Compute, TensorRT, PyTorch"],
@@ -559,7 +566,7 @@ window.SITE = {
     ],
 
     contact: {
-      text: "I'm looking for internships and new-graduate roles in digital design, physical design, and GPU or CPU architecture. Email is the best way to reach me."
+      text: "I’m looking for internships and new-graduate roles in digital design, physical design, and GPU or CPU architecture. Email is the best way to reach me."
     }
   }
 };

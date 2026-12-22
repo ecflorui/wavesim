@@ -321,3 +321,26 @@ figcaption b{font-weight:400;font-variant:small-caps;letter-spacing:.05em;margin
 .anim-svg.cov .ls{stroke:var(--acc);stroke-width:2.6}.anim-svg.cov .li{fill:none;stroke:var(--acc2);stroke-width:1.6}
 .an-fish{--r:5/3}
 .an-fish canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+
+/* one-line introduction under the name */
+.me .tag{display:block;font-variant:normal;letter-spacing:0;font-style:italic;font-size:15.5px;line-height:1.4;color:var(--mute)}
+.me .tag span{white-space:nowrap}.me .tag i{font-style:normal}
+.open .me .tag{display:none}
+@media(max-width:600px){.me .tag i:last-of-type{display:none}.me .tag span:last-child{display:block}}
+.runhead{gap:16px}.runhead .x{flex:none}
+#rh-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* key results, before the long read */
+.key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 22px;margin:24px 0 30px;padding:16px 0;border-top:1.6px solid var(--ink);border-bottom:1.6px solid var(--ink)}
+.key dt{font-size:25px;line-height:1.2;white-space:nowrap}
+.key dd{margin:4px 0 0;font-size:15px;line-height:1.35;color:var(--mute);hyphens:manual}
+@media(max-width:700px){.key{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* wide figures keep readable text on small screens and scroll sideways */
+.an-box{position:relative}
+@media(max-width:700px){
+  .pan{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .pan .an-scan,.pan .an-jscm,.pan .an-cpu8,.pan .an-cover{width:720px}
+  .wide-fig figcaption::before{content:"Swipe sideways to see the whole figure.";display:block;margin-bottom:12px;font-style:italic;color:var(--mute)}
+  .wide-fig .an-pause{right:0;bottom:-36px}
+}

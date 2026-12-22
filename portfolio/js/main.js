@@ -13,6 +13,7 @@ let live = null, anims = [];
 /* ------------------------------------------------------------ static bits */
 $('#cap').innerHTML = S.caption;
 $('#cv').href = S.cv;
+$('#tagline').innerHTML = S.tagline.map(t => `<span>${t}</span>`).join('<i> · </i>');
 $('#pins').innerHTML = S.pins.map(([id, t, d], i) =>
   `<li class="${i < 3 ? 'l' : 'r'}" data-i="${i}"><a href="#${id}"><span class="n">PIN ${String(i + 1).padStart(2, '0')}</span><span class="t">${t}</span><span class="d">${d}</span></a></li>`).join('');
 const pinEls = $$('#pins li');
@@ -166,11 +167,12 @@ function chart(c, num) {
   const u = c.unit || '', lab = v => (c.signed && v > 0 ? '+' : '') + fmtN(v).replace('-', '−') + u;
   const capTxt = `<figcaption><b>Fig. ${num}.</b>${c.caption}${c.ref ? `. The dashed line marks break-even (${c.ref}${u})` : ''}.</figcaption>`;
   const aria = esc(c.caption.replace(/<[^>]+>/g, ''));
+  const small = innerWidth <= 600;  // phones get a narrower drawing, so the text stays readable
   let g = '', W, H;
   if (c.kind === 'hbar') {
-    const n = c.data.length, row = 34, L = 210, R = 74, T = 8, B = 30; W = 640; H = T + B + n * row;
+    const n = c.data.length, row = 34, L = small ? 172 : 210, R = small ? 54 : 74, T = 8, B = 30; W = small ? 370 : 640; H = T + B + n * row;
     const lo = Math.min(0, ...c.data.map(d => d[1])), hi = Math.max(0, ...c.data.map(d => d[1]));
-    const st = niceStep(hi - lo, 5), a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st;
+    const st = niceStep(hi - lo, small ? 2 : 5), a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st;
     const x = v => L + (W - L - R) * (v - a) / (b - a), x0 = x(0);
     for (let t = a; t <= b + 1e-9; t += st) g += `<line class="gr" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}"/><text class="tk" x="${x(t)}" y="${H - B + 20}" text-anchor="middle">${lab(+t.toFixed(6))}</text>`;
     c.data.forEach(([l, v], i) => {
@@ -185,7 +187,7 @@ function chart(c, num) {
     });
     g += `<line class="ax" x1="${x0}" x2="${x0}" y1="${T}" y2="${H - B}"/>`;
   } else {
-    const n = c.data.length, L = 54, R = 16, T = 26, B = 40; W = 640; H = 300;
+    const n = c.data.length, L = 54, R = 16, T = 26, B = 40; W = small ? 370 : 640; H = small ? 250 : 300;
     const max = c.max || Math.max(...c.data.map(d => d[1])), st = niceStep(max, 4), top = Math.ceil(max / st) * st;
     const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - R) / n, w = Math.min(64, bw * .5);
     for (let t = 0; t <= top + 1e-9; t += st) g += `<line class="gr" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="tk" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${fmtN(t)}${u}</text>`;
@@ -224,7 +226,7 @@ function render(id, pid) {
       else if (b.eq) o += `<div class="eq"><span class="m">${b.eq}</span><span>(${++eqn})</span></div>`;
       else if (b.chart) o += chart(b.chart, ++fig);
       else if (b.live) o += LIVE(++fig, eqn);
-      else if (b.anim) o += `<figure class="anim"><div class="frame an-${b.anim}" data-anim="${b.anim}"></div><figcaption><b>Fig. ${++fig}.</b>${b.caption}</figcaption></figure>`;
+      else if (b.anim) o += `<figure class="anim"><div class="an-box"><div class="pan"><div class="frame an-${b.anim}" data-anim="${b.anim}"></div></div></div><figcaption><b>Fig. ${++fig}.</b>${b.caption}</figcaption></figure>`;
       else if (b.flow) o += `<ol class="flow">${b.flow.map((x, i) => `<li style="--k:${i}">${x}</li>`).join('')}</ol>`;
     }
     return o;
@@ -250,6 +252,7 @@ function render(id, pid) {
     let s = 0;
     h += `<h1 class="pt"><span class="no">${num}</span>${p.title}</h1>`;
     h += p.role ? meta(p.role, `${p.where} · ${p.when}`) : `<div class="meta"><span>${p.meta}</span></div>`;
+    if (p.key) h += `<dl class="key" aria-label="Key results">${p.key.map(([v, t]) => `<div><dt>${v}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
     h += `<p class="abstract"><b>Abstract</b>—${p.abstract}</p>`;
     h += blocks(p.body, num);
     if (p.links && p.links.length) h += `<p class="links">${p.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</p>`;
@@ -265,7 +268,8 @@ function render(id, pid) {
     const a = D.about;
     h += `<figure class="bio"><div class="frame" data-fixed style="--r:4/5" data-src="${esc(a.portrait.src)}"><div class="ph"><div>Portrait<code>${esc(a.portrait.src)}</code></div></div></div>
       <figcaption><b>Fig. ${++fig}.</b>${a.portrait.caption}</figcaption></figure>`;
-    h += `<p class="abstract"><b>Abstract</b>—${a.abstract}</p>`;
+    h += `<p class="abstract"><b>Abstract</b>—${a.abstract[0]}</p>` + a.abstract.slice(1).map(t => `<p class="abstract">${t}</p>`).join('');
+    h += `<p class="abstract"><b>Looking for</b>—${a.seeking}</p>`;
     h += `<p class="abstract"><b>Index Terms</b>—${a.terms}.</p><div class="clear"></div>`;
     h += sub(`${n}.1`, 'Education');
     h += Tb({ caption: 'Degree', head: ['Institution', 'Degree', 'Expected'], rows: a.education });
@@ -303,8 +307,10 @@ function open(id, pid) {
   paper.classList.toggle('turn', same);
   const pg = pid && D[id].pages.find(p => p.id === pid);
   $('#rh-l').textContent = pg ? `${n + 1}.${D[id].pages.indexOf(pg) + 1} ${S.pins[n][1]} · ${pg.short}` : `${n + 1} ${S.pins[n][1]}`;
+  document.title = `${pg ? pg.short : S.pins[n][1]} · ${S.name}`;
   hydrate(paper);
   sheet.scrollTop = 0;
+  pans();
   const t = $('.tabs [aria-current]', paper); if (t) t.scrollIntoView({ block: 'nearest', inline: 'center' });
   body.classList.add('open'); sheet.setAttribute('aria-hidden', 'false');
   if (gl) Chip.select(n);
@@ -316,7 +322,7 @@ function open(id, pid) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'an-pause'; b.setAttribute('aria-label', 'Pause animation'); b.textContent = '❚❚';
       b.addEventListener('click', ev => { ev.stopPropagation(); const p = a.toggle(); b.textContent = p ? '▶' : '❚❚'; b.setAttribute('aria-label', p ? 'Play animation' : 'Pause animation'); });
-      e.append(b);
+      e.closest('.an-box').append(b);
     }
     return a;
   }).filter(Boolean);
@@ -324,8 +330,19 @@ function open(id, pid) {
   if (m) m.addEventListener('click', async () => { try { await navigator.clipboard.writeText(S.email); toast('Copied to clipboard'); } catch (e) { toast(S.email); } });
   setTimeout(() => sheet.focus({ preventScroll: true }), 50);
 }
+/* figures wider than the screen scroll sideways; say so, and let the keyboard reach them */
+function pans() {
+  $$('.pan', paper).forEach(e => {
+    const wide = e.scrollWidth > e.clientWidth + 2;
+    e.closest('figure').classList.toggle('wide-fig', wide);
+    if (wide) { e.tabIndex = 0; e.setAttribute('role', 'region'); e.setAttribute('aria-label', 'Figure, scrolls sideways'); }
+    else { e.removeAttribute('tabindex'); e.removeAttribute('role'); e.removeAttribute('aria-label'); }
+  });
+}
+addEventListener('resize', pans);
 function close() {
   current = currentKey = null;
+  document.title = S.name;
   body.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
   if (gl) Chip.select(-1);
   setTimeout(() => { if (!current) { if (live) { live.stop(); live = null; } anims.forEach(a => a.stop()); anims = []; } }, 900);
@@ -363,6 +380,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (lb.classList.contains('on')) return unzoom(); if (current) home(); }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^[1-6]$/.test(e.key)) location.hash = IDS[+e.key - 1];
+  if (e.target.closest('.wide-fig .pan')) return;
   if (current && e.key === 'ArrowRight') step(1);
   if (current && e.key === 'ArrowLeft') step(-1);
 });
