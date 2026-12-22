@@ -153,32 +153,35 @@ window.SITE = {
           where: "San Jose, CA",
           when: "May – Aug. 2026",
           abstract:
-            "A summer on the digital team taking two designs, a smaller one and then a larger one, from RTL to a signed-off layout with Cadence’s digital implementation flow. The designs and data are confidential, so this page describes the work and the tools in general terms, with rounded results.",
+            "A summer on the digital team taking designs from RTL to a signed-off layout with Cadence’s digital implementation flow on the SkyWater 130&thinsp;nm PDK, across two projects. The designs and data are confidential, so this page describes the work and the tools rather than the designs themselves.",
           body: [
             { h: "The flow" },
             { flow: ["RTL", "Synthesis", "Floorplan", "Placement", "Clock tree", "Routing", "Signoff"] },
-            { p: "I ran every stage myself on both designs, inside a template-driven flow environment that replaces hand-written Tcl with modular, scripted flow steps. Once each design closed, I went back over it for power, performance and area (PPA)." },
-            { h: "What I worked on" },
+            { p: "I ran every stage myself, on both projects, inside a template-driven flow environment that replaces hand-written Tcl with modular, scripted flow steps. Once each project closed, I went back over it for power, performance and area (PPA)." },
+            { h: "Problems I worked through" },
             { list: [
-              "<em>Constraints.</em> Traced timing paths that would not close back to the constraints themselves, and made the case for more realistic ones.",
-              "<em>Design for test.</em> Debugged low scan coverage and restored it by correcting the test setup in the flow.",
-              "<em>Timing closure.</em> Closed post-route timing with path groups and ECO cell swaps, and automated the analysis with a small Python tool.",
-              "<em>Physical cleanup.</em> Cleared antenna, transition, capacitance and power-grid violations on the way to signoff.",
-              "<em>Exploration.</em> After closure, pushed for higher clock frequencies and used Cadence Cerebrus, an ML-driven flow optimizer, to search for lower power."
+              "<em>Constraints.</em> Diagnosed timing paths that no implementation could close because I/O delays in the constraints exceeded the clock period. I first tried timing exceptions, then argued for realistic constraints instead.",
+              "<em>Design for test.</em> Scan insertion found almost no scannable flops. I traced the cause to an architectural clock gate whose test enable wasn’t controllable, fixed the test-mode definition in the flow, and restored full scannability.",
+              "<em>Timing closure.</em> Closed post-route setup with targeted path groups and ECO cell swaps (higher drive strength and faster cell variants), and automated the analysis with a small Python STA tool.",
+              "<em>Physical cleanup.</em> Cleared antenna violations with diode insertion and layer hopping, max-transition and max-capacitance DRVs with ECO repeater insertion, and missing power-stripe vias found in rail analysis.",
+              "<em>Exploration.</em> After closure I pushed for higher clock frequencies and set up Cadence Cerebrus, an ML-driven flow optimizer, distributing its scenarios across an LSF cluster and tuning its cost weights toward power. I also tried iSpatial physical synthesis and IR-drop analysis."
             ] },
             { h: "Results" },
             { chart: {
               kind: "hbar",
-              caption: "Approximate change in power from each design’s starting point, rounded to the nearest 5% (lower is better)",
+              caption: "Selected PPA changes, relative to each project’s starting point (signs as measured; lower power and area and higher slack are better)",
               unit: "%",
               signed: true,
               data: [
-                ["First design", -45],
-                ["Second, hand-tuned", -5],
-                ["Second, Cerebrus", -10]
+                ["Project 1 · power", -46.3],
+                ["Project 1 · area", -5.3],
+                ["Project 1 · critical-path slack", 6.1],
+                ["Project 2 · power, my flow", -5.2],
+                ["Project 2 · power, Cerebrus", -12.1],
+                ["Project 2 · area", -3.2]
               ]
             } },
-            { p: "The second design also closed at a much higher clock frequency than it started with, and finished DRC-clean. I presented the work at the team’s final design review." },
+            { p: "I also raised the second project’s clock from 50 to 200&thinsp;MHz and signed off a DRC-clean database. I presented the work, with the case studies above, at the team’s final design review." },
             { h: "Tools" },
             { table: {
               caption: "Tools used",

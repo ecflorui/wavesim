@@ -170,11 +170,11 @@ function chart(c, num) {
   const small = innerWidth <= 600;  // phones get a narrower drawing, so the text stays readable
   let g = '', W, H;
   if (c.kind === 'hbar') {
-    const n = c.data.length, row = 34, L = small ? 172 : 210, R = small ? 54 : 74, T = 8, B = 30; W = small ? 370 : 640; H = T + B + n * row;
+    const n = c.data.length, row = 34, L = small ? Math.max(172, Math.min(212, 14 + 6.6 * Math.max(...c.data.map(d => d[0].length)))) : 210, R = small ? 54 : 74, T = 8, B = 30; W = small ? 370 : 640; H = T + B + n * row;
     const lo = Math.min(0, ...c.data.map(d => d[1])), hi = Math.max(0, ...c.data.map(d => d[1]));
     const st = niceStep(hi - lo, small ? 2 : 5), a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st;
     const x = v => L + (W - L - R) * (v - a) / (b - a), x0 = x(0);
-    for (let t = a; t <= b + 1e-9; t += st) g += `<line class="gr" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}"/><text class="tk" x="${x(t)}" y="${H - B + 20}" text-anchor="middle">${lab(+t.toFixed(6))}</text>`;
+    for (let t = a; t <= b + 1e-9; t += st) g += `<line class="gr" x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H - B}"/><text class="tk" x="${x(t)}" y="${H - B + 20}" text-anchor="middle">${small && c.signed && Math.abs(t) > 1e-6 ? '' : lab(+t.toFixed(6))}</text>`;
     c.data.forEach(([l, v], i) => {
       const yc = T + row * (i + .5), h = 16, xa = Math.min(x0, x(v)), w = Math.max(2, Math.abs(x(v) - x0)), r = Math.min(3, w / 2);
       const d = v >= 0 ? `M${xa} ${yc - h / 2}H${xa + w - r}q${r} 0 ${r} ${r}V${yc + h / 2 - r}q0 ${r} ${-r} ${r}H${xa}Z`
