@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="projects-armsoc">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An ARM SoC with a Custom TinyML Accelerator · Krish Singh</title>
+<meta name="description" content="A small system-on-chip that I took from RTL to a routed layout.">
+<link rel="canonical" href="https://singhkrish.com/projects/armsoc/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/projects/armsoc/">
+<meta property="og:title" content="An ARM SoC with a Custom TinyML Accelerator · Krish Singh">
+<meta property="og:description" content="A small system-on-chip that I took from RTL to a routed layout.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://singhkrish.com/projects/"},{"@type":"ListItem","position":3,"name":"ARM SoC","item":"https://singhkrish.com/projects/armsoc/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Projects pages"><a href="../../projects/" >Contents</a><a href="../../projects/wavesim/" ><span class="no">4.1</span>WaveSim</a><a href="../../projects/armsoc/" aria-current="page"><span class="no">4.2</span>ARM SoC</a><a href="../../projects/cpu8/" ><span class="no">4.3</span>8-bit CPU</a><a href="../../projects/tanks/" ><span class="no">4.4</span>TI-Tanks</a><a href="../../projects/robot/" ><span class="no">4.5</span>ESP32 Robot</a><a href="../../projects/small/" ><span class="no">4.6</span>Smaller projects</a></nav><h1 class="pt"><span class="no">4.2</span>An ARM SoC with a Custom TinyML Accelerator</h1><div class="meta"><span>Verilog, VCS, Design Compiler, Innovus · ECE 460R, individual · Oct. – Nov. 2026</span></div><p class="abstract"><b>Abstract</b>—A small system-on-chip that I took from RTL to a routed layout. I designed a dot-product accelerator for neural-network layers, then the bus and clocking needed to connect it to an ARM-2 processor we were given. That processor runs on two-phase clocks and has no wait or interrupt pin, which made connecting it the hard part.</p><div class="figs"><figure class="wide"><div class="frame plate" data-src="assets/img/soc-arch.jpg" data-v=""   >
+    <img src="../../assets/img/soc-arch.jpg" alt="Fig. 2.System architecture. The gray blocks were provided and the colored ones are my design. I synthesized and placed-and-routed everything inside the dashed teal box." loading="lazy"></div><figcaption><b>Fig. 2.</b>System architecture. The gray blocks were provided and the colored ones are my design. I synthesized and placed-and-routed everything inside the dashed teal box.</figcaption></figure></div><h3><span class="no">4.2.1</span>The accelerator</h3><p>Software writes 32-bit words, each holding four signed bytes, into the activation and weight FIFOs. It then writes a command with the vector length and reads back a 32-bit result. It does all of this through five memory-mapped registers at 0x10000–0x10004.</p><ul><li>Three circular FIFOs (activations, weights and results), each 4 entries × 32 bits. They use synchronous resets because the 45&thinsp;nm library has no flops with asynchronous reset.</li><li>A four-lane signed 8×8 multiply-accumulate unit. Four products go through an adder tree into a 32-bit accumulator, one pair of words per cycle.</li><li>A control state machine (IDLE → LOAD → COMPUTE → DONE) that can hold one pending command, so a new one can arrive while another is running.</li></ul><h3><span class="no">4.2.2</span>Integration</h3><p>The hard part was timing. One ARM cycle takes four system clocks, and the processor holds each bus access for all four. The accelerator acts on every clock edge, and there’s no way to tell the ARM to wait. Three parts of the design solve this.</p><ul><li><em>Wishbone master and slave.</em> The master turns ARM bus accesses into Wishbone transactions. The slave uses address bit 16 to send each one to instruction memory or the accelerator. A <code>sent</code> flag makes sure each four-clock access causes one accelerator transfer instead of four.</li><li><em>Clock management unit.</em> A 2-bit counter generates glitch-free, non-overlapping clock phases. It also handles reset, so the latch-based core still sees clock pulses while it’s held in reset. When a FIFO is full, it stops the counter between pulses. That freezes the CPU mid-instruction while the accelerator keeps running.</li><li><em>Read-data hold register.</em> A test I wrote with two results exposed a race. The result FIFO moved on as soon as it was selected, so its output changed before the slower processor could read it. A register now captures the value and holds it for the rest of the access.</li></ul><div class="figs"><figure class="wide"><div class="frame" data-src="assets/img/soc-wave.jpg" data-v=""   >
+    <img src="../../assets/img/soc-wave.jpg" alt="Fig. 3.Full-system simulation in DVE. The ARM program sends data, issues commands and reads the result, ending with R0 = 0x3F4C." loading="lazy"></div><figcaption><b>Fig. 3.</b>Full-system simulation in DVE. The ARM program sends data, issues commands and reads the result, ending with R0 = 0x3F4C.</figcaption></figure></div><h3><span class="no">4.2.3</span>Testing and layout</h3><p>Besides the two testbenches we were given, I wrote my own ARM assembly programs: a two-command test that reads the status when empty, and a stall test that fills a FIFO to show the CPU freezing. They caught four real design bugs, which I tracked down from the waveforms and fixed. I then synthesized the SoC in Design Compiler under three sets of constraints and placed and routed it in Innovus (floorplan, power ring, placement, NanoRoute).</p><div class="tab"><div class="cap"><b>Table I</b>Synthesis of the full SoC hardware, 45&thinsp;nm</div>
+  <table><thead><tr><th>Run</th><th>Clock</th><th>Area</th><th>Critical path</th><th>Slack</th></tr></thead>
+  <tbody><tr><td>Unconstrained</td><td>20 ns</td><td>14,720</td><td>4.31 ns</td><td>+15.64 ns</td></tr><tr><td>Area-optimized</td><td>20 ns</td><td>14,669</td><td>4.31 ns</td><td>+15.64 ns</td></tr><tr><td>Timing-optimized</td><td>3 ns</td><td>16,475</td><td>2.94 ns</td><td>0.00 ns (met)</td></tr></tbody></table></div><p>The design met timing at 3&thinsp;ns (about 333&thinsp;MHz), using 12% more area. The bus and clock logic add about 1,400 area units but are never on the critical path. That path runs through the MAC’s multipliers and adder tree, so pipelining the MAC would be the next step.</p><div class="figs"><figure><div class="frame" data-src="assets/img/soc-layout.jpg" data-v=""   data-fixed style="--r:1026/890">
+    <img src="../../assets/img/soc-layout.jpg" alt="Fig. 4.Routed layout of the SoC in Cadence Innovus." loading="lazy"></div><figcaption><b>Fig. 4.</b>Routed layout of the SoC in Cadence Innovus.</figcaption></figure></div><p><em>Note.</em> The course provided the ARM core, memory model and two testbenches, and its rules don’t allow me to share the source code.</p><nav class="pager"><a href="../../projects/wavesim/">← 4.1&ensp;WaveSim</a><span class="pg">— 4.2 —</span><a href="../../projects/cpu8/">4.3&ensp;8-bit CPU →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>

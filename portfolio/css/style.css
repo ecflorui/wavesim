@@ -348,3 +348,6 @@ figcaption b{font-weight:400;font-variant:small-caps;letter-spacing:.05em;margin
   .wide-fig figcaption::before{content:"Swipe sideways to see the whole figure.";display:block;margin-bottom:12px;font-style:italic;color:var(--mute)}
   .wide-fig .an-pause{right:0;bottom:-36px}
 }
+
+/* the name is the home page's heading; the wrapper takes no space */
+.brand{display:contents;font:inherit}

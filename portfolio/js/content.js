@@ -15,6 +15,8 @@
    ========================================================================== */
 window.SITE = {
   name: "Krish Singh",
+  title: "Krish Singh · Electrical & Computer Engineering, UT Austin",
+  url: "https://singhkrish.com/",                // used by tools/build-pages.js
   part: "KS-2027",
   tagline: ["ECE at UT Austin", "digital and physical design", "graduating Dec. 2027"],
   affiliation: "Electrical & Computer Engineering · The University of Texas at Austin",

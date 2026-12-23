@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-page="about">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Krish Singh</title>
+<meta name="description" content="I’m an Electrical and Computer Engineering student at The University of Texas at Austin.">
+<link rel="canonical" href="https://singhkrish.com/about/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/about/">
+<meta property="og:title" content="About · Krish Singh">
+<meta property="og:description" content="I’m an Electrical and Computer Engineering student at The University of Texas at Austin.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"About","item":"https://singhkrish.com/about/"}]}
+</script>
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><h1><span class="no">1</span>About</h1><figure class="bio"><div class="frame" data-fixed style="--r:4/5" data-src="assets/img/portrait.jpg"><img src="../assets/img/portrait.jpg" alt="Fig. 2.The author." loading="lazy"></div>
+      <figcaption><b>Fig. 2.</b>The author.</figcaption></figure><p class="abstract"><b>Abstract</b>—I’m an Electrical and Computer Engineering student at The University of Texas at Austin. I like working close to the hardware: physical design and timing closure for digital chips, design for test, GPU computing, and computer architecture.</p><p class="abstract">In summer 2026 I interned at Cadence as a digital IC designer, taking designs from RTL to a signed-off layout. Since fall 2026 I’ve been on the physical design team at Longhorn Silicon, where I added scan test to a neural-processing chip that students are building.</p><p class="abstract"><b>Looking for</b>—internships and new-graduate roles in digital design, physical design, and GPU or CPU architecture.</p><p class="abstract"><b>Index Terms</b>—VLSI, physical design, static timing analysis, design for test, CUDA, computer architecture.</p><div class="clear"></div><h2><span class="no">1.1</span>Education</h2><div class="tab"><div class="cap"><b>Table I</b>Degree</div>
+  <table><thead><tr><th>Institution</th><th>Degree</th><th>Expected</th></tr></thead>
+  <tbody><tr><td>The University of Texas at Austin</td><td>B.S. Electrical & Computer Engineering</td><td>Dec. 2027</td></tr></tbody></table></div><h2><span class="no">1.2</span>Coursework</h2><p>The math and engineering courses I’ve taken at UT Austin.</p><div class="tab wrap"><div class="cap"><b>Table II</b>Math and engineering courses at UT Austin</div>
+  <table><thead><tr><th>Course</th><th>Title</th><th>Term</th></tr></thead>
+  <tbody><tr class="grp"><td colspan="3">Electrical & computer engineering</td></tr><tr><td>ECE 302</td><td>Introduction to Electrical Engineering</td><td>Fall 2024</td></tr><tr><td>ECE 306</td><td>Introduction to Computing</td><td>Fall 2024</td></tr><tr><td>ECE 319H</td><td>Introduction to Embedded Systems (Honors)</td><td>Spring 2025</td></tr><tr><td>ECE 411</td><td>Circuit Theory</td><td>Spring 2025</td></tr><tr><td>ECE 312H</td><td>Software Design &amp; Implementation I (Honors)</td><td>Spring 2025</td></tr><tr><td>ECE 316</td><td>Digital Logic Design</td><td>Fall 2025</td></tr><tr><td>ECE 438</td><td>Fundamentals of Electronic Circuits I Laboratory</td><td>Fall 2025</td></tr><tr><td>ECE 460N</td><td>Computer Architecture</td><td>Spring 2026</td></tr><tr><td>ECE 460M</td><td>Digital System Design Using HDLs</td><td>Spring 2026</td></tr><tr><td>ECE 422C</td><td>Software Design &amp; Implementation II</td><td>Spring 2026</td></tr><tr><td>ECE 313</td><td>Linear Systems and Signals</td><td>Fall 2026</td></tr><tr><td>ECE 379K</td><td>Multithreaded Programming, Architecture &amp; Tools</td><td>Fall 2026</td></tr><tr><td>ECE 460R</td><td>Introduction to VLSI Design</td><td>Fall 2026</td></tr><tr class="grp"><td colspan="3">Mathematics</td></tr><tr><td>M 408D</td><td>Sequences, Series &amp; Multivariable Calculus</td><td>Fall 2024</td></tr><tr><td>M 427J</td><td>Differential Equations with Linear Algebra</td><td>Spring 2025</td></tr><tr><td>M 340L</td><td>Matrices and Matrix Calculations</td><td>Fall 2025</td></tr><tr><td>M 325K</td><td>Discrete Mathematics</td><td>Spring 2026</td></tr></tbody></table></div><nav class="pager"><a href="../" data-home>← Figure 1</a><span class="pg">— 1 —</span><a href="../experience/">2&ensp;Experience →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../js/vendor/three.min.js"></script>
+<script src="../js/content.js"></script>
+<script src="../js/chip.js"></script>
+<script src="../js/anim.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>

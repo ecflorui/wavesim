@@ -10,12 +10,30 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
 const IDS = S.pins.map(p => p[0]);
 let live = null, anims = [];
 
+/* ------------------------------------------------------------ addresses
+   On the web each page has its own address (/projects/wavesim/). Opened from
+   disk or in a preview there is only index.html, so pages use #projects-wavesim.
+   A page's key is "section" or "section-page"; old # links still work online. */
+const ROOT = new URL(root.dataset.root || './', location.href).href;
+const PATHS = ['singhkrish.com', 'www.singhkrish.com', 'ecflorui.github.io', 'localhost', '127.0.0.1'].includes(location.hostname);
+if (!PATHS && root.dataset.page) return location.replace(ROOT + 'index.html#' + root.dataset.page);
+const link = k => PATHS ? ROOT + (k ? k.replace('-', '/') + '/' : '') : '#' + k;
+const asset = u => /^(https?|data|mailto):/.test(u) ? u : ROOT + u;
+const localize = h => h.replace(/href="#([^"]*)"/g, (_, k) => `href="${link(k)}"`).replace(/url\('assets\//g, `url('${ROOT}assets/`);
+const keyOf = path => path.slice(new URL(ROOT).pathname.length).replace(/(index\.html)?$/, '').replace(/\/$/, '').replace('/', '-');
+const plain = e => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button);
+function go(k) {
+  if (!PATHS) { location.hash = k; return; }
+  history.pushState(null, '', link(k)); route();
+}
+
 /* ------------------------------------------------------------ static bits */
 $('#cap').innerHTML = S.caption;
-$('#cv').href = S.cv;
+$('#cv').href = asset(S.cv);
+$('.me').href = link('');
 $('#tagline').innerHTML = S.tagline.map(t => `<span>${t}</span>`).join('<i> · </i>');
-$('#pins').innerHTML = S.pins.map(([id, t, d], i) =>
-  `<li class="${i < 3 ? 'l' : 'r'}" data-i="${i}"><a href="#${id}"><span class="n">PIN ${String(i + 1).padStart(2, '0')}</span><span class="t">${t}</span><span class="d">${d}</span></a></li>`).join('');
+$('#pins').innerHTML = localize(S.pins.map(([id, t, d], i) =>
+  `<li class="${i < 3 ? 'l' : 'r'}" data-i="${i}"><a href="#${id}"><span class="n">PIN ${String(i + 1).padStart(2, '0')}</span><span class="t">${t}</span><span class="d">${d}</span></a></li>`).join(''));
 const pinEls = $$('#pins li');
 
 /* ------------------------------------------------------------ chip */
@@ -40,7 +58,7 @@ pinEls.forEach((el, i) => {
 });
 if (gl) {
   Chip.on('hover', i => setHover(i, false));
-  Chip.on('click', i => { location.hash = IDS[i]; });
+  Chip.on('click', i => go(IDS[i]));
 }
 
 /* labels + leader lines, laid out like a datasheet pinout */
@@ -119,16 +137,16 @@ function frame(f, num) {
 }
 function hydrate(scope) {
   for (const f of $$('.frame[data-src]', scope)) {
-    const src = f.dataset.src;
+    const src = asset(f.dataset.src);
     if (f.dataset.v) {
       const v = document.createElement('video'), ctl = 'controls' in f.dataset;
       Object.assign(v, { muted: true, loop: !ctl, playsInline: true, autoplay: !RM && !ctl, controls: RM || ctl, preload: 'metadata' });
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      if (f.dataset.poster) v.poster = f.dataset.poster;
+      if (f.dataset.poster) v.poster = asset(f.dataset.poster);
       v.addEventListener('loadedmetadata', () => { f.innerHTML = ''; f.append(v); if (!RM && !ctl) v.play().catch(() => {}); }, { once: true });
       v.src = src;
     } else {
-      const i = new Image(); i.alt = ''; i.decoding = 'async';
+      const i = new Image(); i.alt = ($('figcaption', f.parentElement) || {}).textContent || ''; i.decoding = 'async';
       i.onload = () => {
         if (!('fixed' in f.dataset)) f.style.setProperty('--r', `${i.naturalWidth}/${i.naturalHeight}`);
         f.innerHTML = ''; f.append(i); f.classList.add('img'); f.tabIndex = 0;
@@ -289,7 +307,7 @@ function render(id, pid) {
   if (id === 'contact') {
     h += `<p>${D.contact.text}</p>
       <button type="button" class="mail" id="mail">${esc(S.email)} <span>click to copy</span></button>
-      <div class="contact-row">${[['Email', 'mailto:' + S.email], ...S.links, ['CV (PDF)', S.cv]].map(([t, u]) => `<a href="${esc(u)}" ${/^http/.test(u) ? 'target="_blank" rel="noopener"' : ''}>${t} ↗</a>`).join('')}</div>`;
+      <div class="contact-row">${[['Email', 'mailto:' + S.email], ...S.links, ['CV (PDF)', asset(S.cv)]].map(([t, u]) => `<a href="${esc(u)}" ${/^http/.test(u) ? 'target="_blank" rel="noopener"' : ''}>${t} ↗</a>`).join('')}</div>`;
   }
   const last = i => PAGED(IDS[i]) ? `#${IDS[i]}-${D[IDS[i]].pages.slice(-1)[0].id}` : `#${IDS[i]}`;
   const prev = n > 1 ? `<a href="${last(n - 2)}">← ${n - 1}&ensp;${S.pins[n - 2][1]}</a>` : `<a href="#" data-home>← Figure 1</a>`;
@@ -307,12 +325,12 @@ function open(id, pid) {
   const key = id + '-' + (pid || ''), same = current === id;
   current = id; currentKey = key;
   const n = IDS.indexOf(id);
-  paper.innerHTML = render(id, pid);
+  paper.innerHTML = localize(render(id, pid));
   [...paper.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 14)));
   paper.classList.toggle('turn', same);
   const pg = pid && D[id].pages.find(p => p.id === pid);
   $('#rh-l').textContent = pg ? `${n + 1}.${D[id].pages.indexOf(pg) + 1} ${S.pins[n][1]} · ${pg.short}` : `${n + 1} ${S.pins[n][1]}`;
-  document.title = `${pg ? pg.short : S.pins[n][1]} · ${S.name}`;
+  document.title = `${pg ? pg.title : S.pins[n][1]} · ${S.name}`;
   hydrate(paper);
   sheet.scrollTop = 0;
   pans();
@@ -347,14 +365,14 @@ function pans() {
 addEventListener('resize', pans);
 function close() {
   current = currentKey = null;
-  document.title = S.name;
+  document.title = S.title;
   body.classList.remove('open'); sheet.setAttribute('aria-hidden', 'true');
   if (gl) Chip.select(-1);
   setTimeout(() => { if (!current) { if (live) { live.stop(); live = null; } anims.forEach(a => a.stop()); anims = []; } }, 900);
   layout();
 }
 function parse() {
-  const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('-');
+  const h = decodeURIComponent(location.hash.slice(1)) || (PATHS ? keyOf(location.pathname) : ''), i = h.indexOf('-');
   const id = i < 0 ? h : h.slice(0, i), pid = i < 0 ? null : h.slice(i + 1);
   if (!IDS.includes(id)) return null;
   if (pid && !(PAGED(id) && D[id].pages.some(p => p.id === pid))) return [id, null];
@@ -362,35 +380,44 @@ function parse() {
 }
 function route() {
   const r = parse();
+  if (r && PATHS && location.hash) history.replaceState(null, '', link(r.filter(Boolean).join('-')));
   if (r) open(r[0], r[1]); else if (current) close();
 }
 function step(d) {
   const r = parse(); if (!r || !PAGED(r[0])) return;
   const pages = D[r[0]].pages, k = r[1] ? pages.findIndex(p => p.id === r[1]) : -1, j = k + d;
   if (j < -1 || j >= pages.length) return;
-  location.hash = j < 0 ? r[0] : `${r[0]}-${pages[j].id}`;
+  go(j < 0 ? r[0] : `${r[0]}-${pages[j].id}`);
 }
 function home(e) {
   if (e) e.preventDefault();
-  if (!location.hash) return close();
-  try { history.pushState(null, '', location.pathname + location.search); route(); }
+  if (!parse()) return close();
+  try { history.pushState(null, '', PATHS ? ROOT : location.pathname + location.search); route(); }
   catch (err) { location.hash = ''; }
 }
 addEventListener('hashchange', route);
 addEventListener('popstate', route);
-document.addEventListener('click', e => { if (e.target.closest('[data-home]')) home(e); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (!a || !plain(e)) return;
+  if ('home' in a.dataset) return home(e);
+  if (!PATHS || a.target || !a.href.startsWith(ROOT)) return;
+  const k = keyOf(new URL(a.href).pathname);
+  if (IDS.includes(k.split('-')[0])) { e.preventDefault(); go(k); }
+});
 $('#close').addEventListener('click', home);
 addEventListener('keydown', e => {
   if (e.target.closest('input,textarea')) return;
   if (e.key === 'Escape' && !$('#themes').hidden) { looks(false); return $('#look').focus(); }
   if (e.key === 'Escape') { if (lb.classList.contains('on')) return unzoom(); if (current) home(); }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
-  if (/^[1-6]$/.test(e.key)) location.hash = IDS[+e.key - 1];
+  if (/^[1-6]$/.test(e.key)) go(IDS[+e.key - 1]);
   if (e.target.closest('.wide-fig .pan')) return;
   if (current && e.key === 'ArrowRight') step(1);
   if (current && e.key === 'ArrowLeft') step(-1);
 });
 theme(root.dataset.pkg || 'epoxy', true);
+window.renderPage = render;   // for tools/build-pages.js
 route();
 
 let tt;

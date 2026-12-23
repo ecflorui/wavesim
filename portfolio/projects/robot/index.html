@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="projects-robot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An ESP32 Robot: First Place, IEEE RAS Robotathon 2024 · Krish Singh</title>
+<meta name="description" content="An ESP32 robot you drive with a gamepad, with three autonomous modes.">
+<link rel="canonical" href="https://singhkrish.com/projects/robot/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/projects/robot/">
+<meta property="og:title" content="An ESP32 Robot: First Place, IEEE RAS Robotathon 2024 · Krish Singh">
+<meta property="og:description" content="An ESP32 robot you drive with a gamepad, with three autonomous modes.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://singhkrish.com/projects/"},{"@type":"ListItem","position":3,"name":"ESP32 Robot","item":"https://singhkrish.com/projects/robot/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Projects pages"><a href="../../projects/" >Contents</a><a href="../../projects/wavesim/" ><span class="no">4.1</span>WaveSim</a><a href="../../projects/armsoc/" ><span class="no">4.2</span>ARM SoC</a><a href="../../projects/cpu8/" ><span class="no">4.3</span>8-bit CPU</a><a href="../../projects/tanks/" ><span class="no">4.4</span>TI-Tanks</a><a href="../../projects/robot/" aria-current="page"><span class="no">4.5</span>ESP32 Robot</a><a href="../../projects/small/" ><span class="no">4.6</span>Smaller projects</a></nav><h1 class="pt"><span class="no">4.5</span>An ESP32 Robot: First Place, IEEE RAS Robotathon 2024</h1><div class="meta"><span>C++, ESP-IDF, Arduino core · team project · Aug. – Nov. 2024</span></div><p class="abstract"><b>Abstract</b>—An ESP32 robot you drive with a gamepad, with three autonomous modes. Our team, Kinsolving Problems, built it for Robotathon, a semester-long competition run by UT’s IEEE RAS, and took first place.</p><h3><span class="no">4.5.1</span>System</h3><ul><li><em>Controller.</em> An ESP32 running ESP-IDF with the Arduino core, paired with a Bluetooth gamepad through Bluepad32. The face buttons switch modes, and LEDs and a buzzer show what it’s doing.</li><li><em>Drive.</em> Two DC motors on a dual H-bridge driver with PWM speed control, plus a servo mechanism on the shoulder buttons.</li><li><em>Sensors.</em> An APDS-9960 color sensor over I²C, a QTR reflectance array for following lines, and two Sharp IR distance sensors for walls.</li></ul><h3><span class="no">4.5.2</span>Modes</h3><div class="tab wrap"><div class="cap"><b>Table I</b>Operating modes</div>
+  <table><thead><tr><th>Mode</th><th>How it works</th></tr></thead>
+  <tbody><tr><td>Manual</td><td>Arcade drive: the joystick’s x and y set the left and right motor speeds.</td></tr><tr><td>Color search</td><td>Reads the floor color where it starts, drives until it sees a different one, then searches until it finds the first color again (by comparing RGB differences against a threshold).</td></tr><tr><td>Line following</td><td>Steers using calibrated reflectance readings. When the outer sensors see black, it makes a sharp turn until the center sensor finds the line again.</td></tr><tr><td>Wall following</td><td>Uses the two IR distances to stay centered between walls, and backs up and turns into openings to get through the maze.</td></tr></tbody></table></div><div class="figs"><figure><div class="frame" data-src="assets/img/robot.jpg" data-v=""   >
+    <img src="../../assets/img/robot.jpg" alt="Fig. 2.The robot, with a laser-cut wood chassis, a 3D-printed intake, IR distance sensors in front, and the ESP32 and motor driver under the breadboard wiring." loading="lazy"></div><figcaption><b>Fig. 2.</b>The robot, with a laser-cut wood chassis, a 3D-printed intake, IR distance sensors in front, and the ESP32 and motor driver under the breadboard wiring.</figcaption></figure><figure><a class="frame watch poster" href="https://www.youtube.com/watch?v=dDdF2ivEGGc" target="_blank" rel="noopener" style="--r:1280/964;background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url('../../assets/img/robot.jpg')">
+      <span class="play" aria-hidden="true"></span><span class="wl">Watch on YouTube ↗</span></a><figcaption><b>Fig. 3.</b>Footage from the Robotathon 2024 competition (opens YouTube).</figcaption></figure></div><p class="links"><a href="https://github.com/cjvb/kinscookers" target="_blank" rel="noopener">Source code ↗</a><a href="https://www.youtube.com/watch?v=dDdF2ivEGGc" target="_blank" rel="noopener">Competition video ↗</a></p><nav class="pager"><a href="../../projects/tanks/">← 4.4&ensp;TI-Tanks</a><span class="pg">— 4.5 —</span><a href="../../projects/small/">4.6&ensp;Smaller projects →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>

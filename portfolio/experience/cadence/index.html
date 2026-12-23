@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="experience-cadence">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence Design Systems: RTL to GDSII · Krish Singh</title>
+<meta name="description" content="A summer on the digital team taking designs from RTL to a signed-off layout with Cadence’s digital implementation flow on the SkyWater 130 nm PDK, across…">
+<link rel="canonical" href="https://singhkrish.com/experience/cadence/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/experience/cadence/">
+<meta property="og:title" content="Cadence Design Systems: RTL to GDSII · Krish Singh">
+<meta property="og:description" content="A summer on the digital team taking designs from RTL to a signed-off layout with Cadence’s digital implementation flow on the SkyWater 130 nm PDK, across…">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Experience","item":"https://singhkrish.com/experience/"},{"@type":"ListItem","position":3,"name":"Cadence","item":"https://singhkrish.com/experience/cadence/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Experience pages"><a href="../../experience/" >Contents</a><a href="../../experience/longhorn/" ><span class="no">2.1</span>Longhorn Silicon</a><a href="../../experience/cadence/" aria-current="page"><span class="no">2.2</span>Cadence</a></nav><h1 class="pt"><span class="no">2.2</span>Cadence Design Systems: RTL to GDSII</h1><div class="meta"><em>Digital IC Design Intern</em><span>San Jose, CA · May – Aug. 2026</span></div><p class="abstract"><b>Abstract</b>—A summer on the digital team taking designs from RTL to a signed-off layout with Cadence’s digital implementation flow on the SkyWater 130&thinsp;nm PDK, across two projects. The designs and data are confidential, so this page describes the work and the tools rather than the designs themselves.</p><h3><span class="no">2.2.1</span>The flow</h3><ol class="flow"><li style="--k:0">RTL</li><li style="--k:1">Synthesis</li><li style="--k:2">Floorplan</li><li style="--k:3">Placement</li><li style="--k:4">Clock tree</li><li style="--k:5">Routing</li><li style="--k:6">Signoff</li></ol><p>I ran every stage myself, on both projects, inside a template-driven flow environment that replaces hand-written Tcl with modular, scripted flow steps. Once each project closed, I went back over it for power, performance and area (PPA).</p><h3><span class="no">2.2.2</span>Problems I worked through</h3><ul><li><em>Constraints.</em> Diagnosed timing paths that no implementation could close because I/O delays in the constraints exceeded the clock period. I first tried timing exceptions, then argued for realistic constraints instead.</li><li><em>Design for test.</em> Scan insertion found almost no scannable flops. I traced the cause to an architectural clock gate whose test enable wasn’t controllable, fixed the test-mode definition in the flow, and restored full scannability.</li><li><em>Timing closure.</em> Closed post-route setup with targeted path groups and ECO cell swaps (higher drive strength and faster cell variants), and automated the analysis with a small Python STA tool.</li><li><em>Physical cleanup.</em> Cleared antenna violations with diode insertion and layer hopping, max-transition and max-capacitance DRVs with ECO repeater insertion, and missing power-stripe vias found in rail analysis.</li><li><em>Exploration.</em> After closure I pushed for higher clock frequencies and set up Cadence Cerebrus, an ML-driven flow optimizer, distributing its scenarios across an LSF cluster and tuning its cost weights toward power. I also tried iSpatial physical synthesis and IR-drop analysis.</li></ul><h3><span class="no">2.2.3</span>Results</h3><figure class="chart"><svg viewBox="0 0 640 242" role="img" aria-label="Selected PPA changes, relative to each project’s starting point (signs as measured; lower power and area and higher slack are better)"><line class="gr" x1="210" x2="210" y1="8" y2="212"/><text class="tk" x="210" y="232" text-anchor="middle">−50%</text><line class="gr" x1="269.3333333333333" x2="269.3333333333333" y1="8" y2="212"/><text class="tk" x="269.3333333333333" y="232" text-anchor="middle">−40%</text><line class="gr" x1="328.6666666666667" x2="328.6666666666667" y1="8" y2="212"/><text class="tk" x="328.6666666666667" y="232" text-anchor="middle">−30%</text><line class="gr" x1="388" x2="388" y1="8" y2="212"/><text class="tk" x="388" y="232" text-anchor="middle">−20%</text><line class="gr" x1="447.33333333333337" x2="447.33333333333337" y1="8" y2="212"/><text class="tk" x="447.33333333333337" y="232" text-anchor="middle">−10%</text><line class="gr" x1="506.6666666666667" x2="506.6666666666667" y1="8" y2="212"/><text class="tk" x="506.6666666666667" y="232" text-anchor="middle">0%</text><line class="gr" x1="566" x2="566" y1="8" y2="212"/><text class="tk" x="566" y="232" text-anchor="middle">+10%</text><g class="bar"><title>Project 1 · power: −46.3%</title><rect x="0" y="8" width="640" height="34" fill="transparent"/><path d="M506.66666666666674 17H234.95333333333335q-3 0 -3 3V30q0 3 3 3H506.66666666666674Z"/>
+        <text class="tk lb" x="198" y="30" text-anchor="end">Project 1 · power</text>
+        <text class="vl" x="513.6666666666667" y="30" text-anchor="start">−46.3%</text></g><g class="bar"><title>Project 1 · area: −5.3%</title><rect x="0" y="42" width="640" height="34" fill="transparent"/><path d="M506.6666666666667 51H478.22q-3 0 -3 3V64q0 3 3 3H506.6666666666667Z"/>
+        <text class="tk lb" x="198" y="64" text-anchor="end">Project 1 · area</text>
+        <text class="vl" x="468.22" y="64" text-anchor="end">−5.3%</text></g><g class="bar"><title>Project 1 · critical-path slack: +6.1%</title><rect x="0" y="76" width="640" height="34" fill="transparent"/><path d="M506.6666666666667 85H539.86q3 0 3 3V98q0 3 -3 3H506.6666666666667Z"/>
+        <text class="tk lb" x="198" y="98" text-anchor="end">Project 1 · critical-path slack</text>
+        <text class="vl" x="549.86" y="98" text-anchor="start">+6.1%</text></g><g class="bar"><title>Project 2 · power, my flow: −5.2%</title><rect x="0" y="110" width="640" height="34" fill="transparent"/><path d="M506.6666666666667 119H478.81333333333333q-3 0 -3 3V132q0 3 3 3H506.6666666666667Z"/>
+        <text class="tk lb" x="198" y="132" text-anchor="end">Project 2 · power, my flow</text>
+        <text class="vl" x="468.81333333333333" y="132" text-anchor="end">−5.2%</text></g><g class="bar"><title>Project 2 · power, Cerebrus: −12.1%</title><rect x="0" y="144" width="640" height="34" fill="transparent"/><path d="M506.6666666666667 153H437.87333333333333q-3 0 -3 3V166q0 3 3 3H506.6666666666667Z"/>
+        <text class="tk lb" x="198" y="166" text-anchor="end">Project 2 · power, Cerebrus</text>
+        <text class="vl" x="427.87333333333333" y="166" text-anchor="end">−12.1%</text></g><g class="bar"><title>Project 2 · area: −3.2%</title><rect x="0" y="178" width="640" height="34" fill="transparent"/><path d="M506.6666666666667 187H490.68q-3 0 -3 3V200q0 3 3 3H506.6666666666667Z"/>
+        <text class="tk lb" x="198" y="200" text-anchor="end">Project 2 · area</text>
+        <text class="vl" x="480.68" y="200" text-anchor="end">−3.2%</text></g><line class="ax" x1="506.6666666666667" x2="506.6666666666667" y1="8" y2="212"/></svg><figcaption><b>Fig. 2.</b>Selected PPA changes, relative to each project’s starting point (signs as measured; lower power and area and higher slack are better).</figcaption></figure><p>I also raised the second project’s clock from 50 to 200&thinsp;MHz and signed off a DRC-clean database. I presented the work, with the case studies above, at the team’s final design review.</p><h3><span class="no">2.2.4</span>Tools</h3><div class="tab wrap"><div class="cap"><b>Table I</b>Tools used</div>
+  <table><thead><tr><th>Stage</th><th>Tools</th></tr></thead>
+  <tbody><tr><td>Synthesis and DFT</td><td>Cadence Genus, iSpatial</td></tr><tr><td>Place and route, ECO</td><td>Cadence Innovus</td></tr><tr><td>Power and IR-drop analysis</td><td>Cadence Voltus</td></tr><tr><td>Flow optimization</td><td>Cadence Cerebrus, LSF</td></tr><tr><td>Scripting</td><td>Tcl, Python, flow templates (YAML)</td></tr></tbody></table></div><nav class="pager"><a href="../../experience/longhorn/">← 2.1&ensp;Longhorn Silicon</a><span class="pg">— 2.2 —</span><a href="../../research/">3&ensp;Research →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>

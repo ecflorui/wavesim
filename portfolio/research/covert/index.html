@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="research-covert">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Covert Communication in a Digital Twin · Krish Singh</title>
+<meta name="description" content="Covert communication means sending a message so that an eavesdropper can’t detect or decode it.">
+<link rel="canonical" href="https://singhkrish.com/research/covert/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/research/covert/">
+<meta property="og:title" content="Learning Covert Communication in a Digital Twin · Krish Singh">
+<meta property="og:description" content="Covert communication means sending a message so that an eavesdropper can’t detect or decode it.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://singhkrish.com/research/"},{"@type":"ListItem","position":3,"name":"RL for covert wireless","item":"https://singhkrish.com/research/covert/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Research pages"><a href="../../research/" >Contents</a><a href="../../research/jscm/" ><span class="no">3.1</span>AI-native 6G demo</a><a href="../../research/utsim/" ><span class="no">3.2</span>UtSIM</a><a href="../../research/covert/" aria-current="page"><span class="no">3.3</span>RL for covert wireless</a><a href="../../research/superposition/" ><span class="no">3.4</span>Interference shaping</a></nav><h1 class="pt"><span class="no">3.3</span>Learning Covert Communication in a Digital Twin</h1><div class="meta"><span>Reinforcement learning, Sionna, USRP · co-author · 2026</span></div><p class="abstract"><b>Abstract</b>—Covert communication means sending a message so that an eavesdropper can’t detect or decode it. I co-authored a paper [<a href="../../research/">1</a>] where a reinforcement-learning policy learns to do this inside a digital twin of the radio environment. We then ran the trained policy on a testbed with real USRP radios and a channel emulator.</p><h3><span class="no">3.3.1</span>Why a digital twin</h3><p>A policy needs thousands of trials to learn, and running those over the air is slow and hard to repeat. A digital twin is a ray-traced copy of the real site, so the policy can train on it quickly, safely and on realistic channels. We then play the same channels through an emulator connected to real radios, to see if what it learned in simulation still works on hardware.</p><nav class="pager"><a href="../../research/utsim/">← 3.2&ensp;UtSIM</a><span class="pg">— 3.3 —</span><a href="../../research/superposition/">3.4&ensp;Interference shaping →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="projects-small">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smaller Projects and Hackathons · Krish Singh</title>
+<meta name="description" content="Three shorter projects: one of the first full programs I built, and two hackathon projects I made with friends.">
+<link rel="canonical" href="https://singhkrish.com/projects/small/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/projects/small/">
+<meta property="og:title" content="Smaller Projects and Hackathons · Krish Singh">
+<meta property="og:description" content="Three shorter projects: one of the first full programs I built, and two hackathon projects I made with friends.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://singhkrish.com/projects/"},{"@type":"ListItem","position":3,"name":"Smaller projects","item":"https://singhkrish.com/projects/small/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Projects pages"><a href="../../projects/" >Contents</a><a href="../../projects/wavesim/" ><span class="no">4.1</span>WaveSim</a><a href="../../projects/armsoc/" ><span class="no">4.2</span>ARM SoC</a><a href="../../projects/cpu8/" ><span class="no">4.3</span>8-bit CPU</a><a href="../../projects/tanks/" ><span class="no">4.4</span>TI-Tanks</a><a href="../../projects/robot/" ><span class="no">4.5</span>ESP32 Robot</a><a href="../../projects/small/" aria-current="page"><span class="no">4.6</span>Smaller projects</a></nav><h1 class="pt"><span class="no">4.6</span>Smaller Projects and Hackathons</h1><div class="meta"><span>C++, Python, TypeScript · 2024 – 2025</span></div><p class="abstract"><b>Abstract</b>—Three shorter projects: one of the first full programs I built, and two hackathon projects I made with friends.</p><h3><span class="no">4.6.1</span>Fish n’ Ships: generating a world</h3><p>This was one of the first full projects I did, built with a partner as the spring practicum for Advanced Computer Science at LASA. We wanted to make a game set on an ocean full of islands, so the first job was generating the world. We tried two methods in C++ with SFML. A <em>cellular automaton</em> starts from random noise and smooths it into coastlines: an empty cell becomes land when at least six of its eight neighbors are land, and land turns to water when three or fewer are. <em>Perlin noise</em>, added up over seven octaves, gives smoother, more natural terrain, which we split by height into ocean, beach, land and mountain.</p><figure class="anim"><div class="an-box"><div class="pan"><div class="frame an-fish" data-anim="fish"></div></div></div><figcaption><b>Fig. 2.</b>Both methods running live in your browser on the project’s 100 × 60 grid: a random start, five automaton steps, then a new Perlin map. The ships and fish are a sketch of the game we had in mind. Every cycle makes a new world.</figcaption></figure><h3><span class="no">4.6.2</span>RecipEase: recipes from what’s in your kitchen</h3><p>My first hackathon was HackTX 2024, where four of us built this in 25 hours. You sign in, pick the ingredients you have, any dietary restrictions and a cuisine, and RecipEase suggests recipes with step-by-step instructions and nutrition information. It remembers your pantry between visits. We used Python with Streamlit for the interface and sign-in, Groq’s LLM API to write the recipes, and SQLite for users and history. We also started a TensorFlow model for adding pantry items from a photo.</p><h3><span class="no">4.6.3</span>WaveWeaver: an AI DJ in the browser</h3><p>A web audio mixer that four of us built at RecordHacks. You upload a song, and a deep-learning model called Demucs splits it into stems (vocals, drums, bass and the rest). WaveWeaver shows them as a multitrack waveform where you can shift, loop and mix them with volume envelopes. The front end uses Next.js, TypeScript and wavesurfer-multitrack, and a Node.js / Express back end runs the separation. The hard parts were keeping the stems in sync during playback and keeping the browser responsive with large audio files.</p><div class="figs"><figure><a class="frame watch poster" href="https://www.youtube.com/watch?v=eCUqaLGWe8o" target="_blank" rel="noopener" style="--r:16/9;background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url('https://i.ytimg.com/vi/eCUqaLGWe8o/hqdefault.jpg')">
+      <span class="play" aria-hidden="true"></span><span class="wl">Watch on YouTube ↗</span></a><figcaption><b>Fig. 3.</b>RecipEase demo (opens YouTube).</figcaption></figure><figure><a class="frame watch poster" href="https://www.youtube.com/watch?v=V9JlmdZsntE" target="_blank" rel="noopener" style="--r:16/9;background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url('https://i.ytimg.com/vi/V9JlmdZsntE/hqdefault.jpg')">
+      <span class="play" aria-hidden="true"></span><span class="wl">Watch on YouTube ↗</span></a><figcaption><b>Fig. 4.</b>WaveWeaver demo (opens YouTube).</figcaption></figure></div><p class="links"><a href="https://github.com/ecflorui/Fish-n-Ships" target="_blank" rel="noopener">Fish n’ Ships source ↗</a><a href="https://github.com/stationarybird/RecipEase" target="_blank" rel="noopener">RecipEase source ↗</a><a href="https://devpost.com/software/recipease-86fq2s" target="_blank" rel="noopener">RecipEase on Devpost ↗</a><a href="https://github.com/ecflorui/waveweaver" target="_blank" rel="noopener">WaveWeaver source ↗</a><a href="https://devpost.com/software/waveweaver" target="_blank" rel="noopener">WaveWeaver on Devpost ↗</a></p><nav class="pager"><a href="../../projects/robot/">← 4.5&ensp;ESP32 Robot</a><span class="pg">— 4.6 —</span><a href="../../skills/">5&ensp;Skills →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>

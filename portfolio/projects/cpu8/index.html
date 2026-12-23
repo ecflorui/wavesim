@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="projects-cpu8">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An 8-bit CPU from Logic Gates · Krish Singh</title>
+<meta name="description" content="An 8-bit computer I designed in Logisim from the bottom up, with its own instruction set and assembly language.">
+<link rel="canonical" href="https://singhkrish.com/projects/cpu8/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/projects/cpu8/">
+<meta property="og:title" content="An 8-bit CPU from Logic Gates · Krish Singh">
+<meta property="og:description" content="An 8-bit computer I designed in Logisim from the bottom up, with its own instruction set and assembly language.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Projects","item":"https://singhkrish.com/projects/"},{"@type":"ListItem","position":3,"name":"8-bit CPU","item":"https://singhkrish.com/projects/cpu8/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Projects pages"><a href="../../projects/" >Contents</a><a href="../../projects/wavesim/" ><span class="no">4.1</span>WaveSim</a><a href="../../projects/armsoc/" ><span class="no">4.2</span>ARM SoC</a><a href="../../projects/cpu8/" aria-current="page"><span class="no">4.3</span>8-bit CPU</a><a href="../../projects/tanks/" ><span class="no">4.4</span>TI-Tanks</a><a href="../../projects/robot/" ><span class="no">4.5</span>ESP32 Robot</a><a href="../../projects/small/" ><span class="no">4.6</span>Smaller projects</a></nav><h1 class="pt"><span class="no">4.3</span>An 8-bit CPU from Logic Gates</h1><div class="meta"><span>Logisim · personal project · May – Jul. 2025</span></div><p class="abstract"><b>Abstract</b>—An 8-bit computer I designed in Logisim from the bottom up, with its own instruction set and assembly language. I worked through it one layer at a time, from latches up to a design that keeps its program in memory.</p><h3><span class="no">4.3.1</span>From the bottom up</h3><div class="tab wrap"><div class="cap"><b>Table I</b>Circuit hierarchy, lowest level first</div>
+  <table><thead><tr><th>Level</th><th>Circuits</th></tr></thead>
+  <tbody><tr><td>Storage</td><td>SR latch → 1-bit memory cell → byte register with enable</td></tr><tr><td>Memory</td><td>256-byte RAM addressed through 4×16 decoders</td></tr><tr><td>Arithmetic</td><td>half and full adders → 8-bit adder; shifters; NOT, AND, OR, XOR; zero detect</td></tr><tr><td>ALU</td><td>operation select with carry/overflow and compare flags</td></tr><tr><td>Control</td><td>internal clock, cycled stepper, 3×8 instruction decoder</td></tr><tr><td>System</td><td>shared 8-bit bus with accumulator, temp and instruction registers</td></tr></tbody></table></div><h3><span class="no">4.3.2</span>How it’s designed to run</h3><ul><li>A stepper splits each instruction into fetch and execute steps. On each step, the decoder lets exactly one register drive the shared bus, and one or more others load from it.</li><li>The opcode in the instruction register selects ALU operations, loads and stores, and jumps. Comparison flags control conditional branches, which is enough to write loops in the assembly language.</li><li>Programs are meant to be loaded into RAM and stepped one clock at a time, with the bus, registers and flags visible at every step.</li></ul><figure class="anim"><div class="an-box"><div class="pan"><div class="frame an-cpu8" data-anim="cpu8"></div></div></div><figcaption><b>Fig. 2.</b>The datapath running one instruction. At each step, one part drives the shared bus and another loads from it. Two fetch steps bring the instruction into IR, and the decoder picks the operation. The execute steps then load the operand into TMP, add it to the accumulator and set the flags. The values are only examples, and each cycle uses a new operand.</figcaption></figure><p class="links"><a href="https://github.com/ecflorui/computerSim" target="_blank" rel="noopener">Source (Logisim files) ↗</a></p><nav class="pager"><a href="../../projects/armsoc/">← 4.2&ensp;ARM SoC</a><span class="pg">— 4.3 —</span><a href="../../projects/tanks/">4.4&ensp;TI-Tanks →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>

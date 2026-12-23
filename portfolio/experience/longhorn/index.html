@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="experience-longhorn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longhorn Silicon: Scan Test for a Neural-Processing Chip · Krish Singh</title>
+<meta name="description" content="Longhorn Silicon is a student organization at UT Austin that takes real chip designs to tape-out.">
+<link rel="canonical" href="https://singhkrish.com/experience/longhorn/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/experience/longhorn/">
+<meta property="og:title" content="Longhorn Silicon: Scan Test for a Neural-Processing Chip · Krish Singh">
+<meta property="og:description" content="Longhorn Silicon is a student organization at UT Austin that takes real chip designs to tape-out.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Experience","item":"https://singhkrish.com/experience/"},{"@type":"ListItem","position":3,"name":"Longhorn Silicon","item":"https://singhkrish.com/experience/longhorn/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Experience pages"><a href="../../experience/" >Contents</a><a href="../../experience/longhorn/" aria-current="page"><span class="no">2.1</span>Longhorn Silicon</a><a href="../../experience/cadence/" ><span class="no">2.2</span>Cadence</a></nav><h1 class="pt"><span class="no">2.1</span>Longhorn Silicon: Scan Test for a Neural-Processing Chip</h1><div class="meta"><em>Physical Design Team</em><span>UT Austin · Fall 2026 – present</span></div><p class="abstract"><b>Abstract</b>—Longhorn Silicon is a student organization at UT Austin that takes real chip designs to tape-out. Since fall 2026 the team has been implementing Google’s open-source <em>CoralNPU</em> neural-processing core on the SkyWater 130&thinsp;nm process, as part of ChipFoundry’s Double-Wide OpenFrame multi-project wafer, using Cadence Genus and Innovus. I worked on design for test. I added scan to the synthesis flow so a tester can load and read every flip-flop on the chip, then measured what that costs in area, power, timing and routing.</p><h3><span class="no">2.1.1</span>What scan does</h3><p>Scan puts a 2-to-1 multiplexer in front of each flip-flop. Normally the flop loads its usual data. When <code>scan_en</code> is high, it loads the previous flop’s output instead, which links the registers on the chip into long shift registers. A tester can then shift a pattern in, pulse the clock once to capture how the logic responds, and shift the result back out. Automatic test-pattern generation (ATPG) tools use this to find manufacturing defects.</p><figure class="anim"><div class="an-box"><div class="pan"><div class="frame an-scan" data-anim="scan"></div></div></div><figcaption><b>Fig. 2.</b>A scan chain at work. While SE = 1, each clock moves the test pattern one flop down the chain. One clock with SE = 0 captures the logic’s response in every flop. The response then shifts out as the next pattern shifts in.</figcaption></figure><h3><span class="no">2.1.2</span>What I did</h3><ul><li>I added scan to both synthesis stages in Genus: generic synthesis and iSpatial physical synthesis. Each stage’s script got three additions: the DFT setup, the scan insertion itself, and a scan-DEF export so placement can reorder the chains.</li><li>In the first run, only 0.5% of the flops could be scanned. The cause was in the RTL: the clock gates had their test-enable pin tied to 0. Since 98.6% of the core is clock-gated, almost every flop lost its clock in shift mode. I rewired those pins to the new <code>scan_en</code> port inside Genus, without touching the RTL, and coverage went to 100%.</li><li>I connected 92,325 flops into 8 chains with no DFT rule violations, and wrote Python and Tcl scripts to pull placement density, utilization changes and chain routes out of the tools for review.</li><li>I compared the result with the original design without DFT (the “golden” design) and wrote it up for the team’s design review. I also listed what’s left: a plan for sharing scan pins with GPIOs, place-and-route on the DFT netlist, another IR-drop analysis, and ATPG.</li></ul><figure class="chart"><svg viewBox="0 0 640 300" role="img" aria-label="Share of flip-flops that can be scanned, over two synthesis runs and then physical synthesis. In run 1 the clock gates’ test enable was tied off; after that it was driven by scan_en"><line class="gr" x1="54" x2="624" y1="260" y2="260"/><text class="tk" x="46" y="264" text-anchor="end">0%</text><line class="gr" x1="54" x2="624" y1="213.20000000000002" y2="213.20000000000002"/><text class="tk" x="46" y="217.20000000000002" text-anchor="end">20%</text><line class="gr" x1="54" x2="624" y1="166.4" y2="166.4"/><text class="tk" x="46" y="170.4" text-anchor="end">40%</text><line class="gr" x1="54" x2="624" y1="119.60000000000001" y2="119.60000000000001"/><text class="tk" x="46" y="123.60000000000001" text-anchor="end">60%</text><line class="gr" x1="54" x2="624" y1="72.79999999999998" y2="72.79999999999998"/><text class="tk" x="46" y="76.79999999999998" text-anchor="end">80%</text><line class="gr" x1="54" x2="624" y1="26" y2="26"/><text class="tk" x="46" y="30" text-anchor="end">100%</text><g class="bar"><title>Run 1: 0.5%</title><rect x="54" y="26" width="190" height="234" fill="transparent"/><path d="M117 260V259.58000000000004q0 -0.75 0.75 -0.75H180.25q0.75 0 0.75 0.75V260Z"/>
+        <text class="vl" x="149" y="251.83000000000004" text-anchor="middle">0.5%</text><text class="tk" x="149" y="282" text-anchor="middle">Run 1</text></g><g class="bar"><title>Run 2: 100%</title><rect x="244" y="26" width="190" height="234" fill="transparent"/><path d="M307 260V30q0 -4 4 -4H367q4 0 4 4V260Z"/>
+        <text class="vl" x="339" y="19" text-anchor="middle">100%</text><text class="tk" x="339" y="282" text-anchor="middle">Run 2</text></g><g class="bar"><title>Physical: 100%</title><rect x="434" y="26" width="190" height="234" fill="transparent"/><path d="M497 260V30q0 -4 4 -4H557q4 0 4 4V260Z"/>
+        <text class="vl" x="529" y="19" text-anchor="middle">100%</text><text class="tk" x="529" y="282" text-anchor="middle">Physical</text></g><line class="ax" x1="54" x2="624" y1="260" y2="260"/></svg><figcaption><b>Fig. 3.</b>Share of flip-flops that can be scanned, over two synthesis runs and then physical synthesis. In run 1 the clock gates’ test enable was tied off; after that it was driven by <code>scan_en</code>.</figcaption></figure><figure class="chart"><svg viewBox="0 0 640 310" role="img" aria-label="Flops in each scan chain, which is also how many clocks it takes to shift in one test pattern. Five balanced chains run on the core clock, and three short ones cover the other clocks"><line class="gr" x1="210" x2="210" y1="8" y2="280"/><text class="tk" x="210" y="300" text-anchor="middle">0</text><line class="gr" x1="299" x2="299" y1="8" y2="280"/><text class="tk" x="299" y="300" text-anchor="middle">5,000</text><line class="gr" x1="388" x2="388" y1="8" y2="280"/><text class="tk" x="388" y="300" text-anchor="middle">10,000</text><line class="gr" x1="477" x2="477" y1="8" y2="280"/><text class="tk" x="477" y="300" text-anchor="middle">15,000</text><line class="gr" x1="566" x2="566" y1="8" y2="280"/><text class="tk" x="566" y="300" text-anchor="middle">20,000</text><g class="bar"><title>chain 0 · core clock: 18,109</title><rect x="0" y="8" width="640" height="34" fill="transparent"/><path d="M210 17H529.3402q3 0 3 3V30q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="30" text-anchor="end">chain 0 · core clock</text>
+        <text class="vl" x="539.3402" y="30" text-anchor="start">18,109</text></g><g class="bar"><title>chain 4 · core clock: 18,109</title><rect x="0" y="42" width="640" height="34" fill="transparent"/><path d="M210 51H529.3402q3 0 3 3V64q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="64" text-anchor="end">chain 4 · core clock</text>
+        <text class="vl" x="539.3402" y="64" text-anchor="start">18,109</text></g><g class="bar"><title>chain 5 · core clock: 18,109</title><rect x="0" y="76" width="640" height="34" fill="transparent"/><path d="M210 85H529.3402q3 0 3 3V98q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="98" text-anchor="end">chain 5 · core clock</text>
+        <text class="vl" x="539.3402" y="98" text-anchor="start">18,109</text></g><g class="bar"><title>chain 6 · core clock: 18,109</title><rect x="0" y="110" width="640" height="34" fill="transparent"/><path d="M210 119H529.3402q3 0 3 3V132q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="132" text-anchor="end">chain 6 · core clock</text>
+        <text class="vl" x="539.3402" y="132" text-anchor="start">18,109</text></g><g class="bar"><title>chain 7 · core clock: 18,109</title><rect x="0" y="144" width="640" height="34" fill="transparent"/><path d="M210 153H529.3402q3 0 3 3V166q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="166" text-anchor="end">chain 7 · core clock</text>
+        <text class="vl" x="539.3402" y="166" text-anchor="start">18,109</text></g><g class="bar"><title>chain 3 · host clock: 1,538</title><rect x="0" y="178" width="640" height="34" fill="transparent"/><path d="M210 187H234.3764q3 0 3 3V200q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="200" text-anchor="end">chain 3 · host clock</text>
+        <text class="vl" x="244.3764" y="200" text-anchor="start">1,538</text></g><g class="bar"><title>chain 2 · JTAG rise: 241</title><rect x="0" y="212" width="640" height="34" fill="transparent"/><path d="M210 221H212.1449q2.144900000000007 0 2.144900000000007 2.144900000000007V234.8551q0 2.144900000000007 -2.144900000000007 2.144900000000007H210Z"/>
+        <text class="tk lb" x="198" y="234" text-anchor="end">chain 2 · JTAG rise</text>
+        <text class="vl" x="221.2898" y="234" text-anchor="start">241</text></g><g class="bar"><title>chain 1 · JTAG fall: 1</title><rect x="0" y="246" width="640" height="34" fill="transparent"/><path d="M210 255H211q1 0 1 1V270q0 1 -1 1H210Z"/>
+        <text class="tk lb" x="198" y="268" text-anchor="end">chain 1 · JTAG fall</text>
+        <text class="vl" x="219" y="268" text-anchor="start">1</text></g><line class="ax" x1="210" x2="210" y1="8" y2="280"/></svg><figcaption><b>Fig. 4.</b>Flops in each scan chain, which is also how many clocks it takes to shift in one test pattern. Five balanced chains run on the core clock, and three short ones cover the other clocks.</figcaption></figure><h3><span class="no">2.1.3</span>Results</h3><div class="tab"><div class="cap"><b>Table I</b>Physical synthesis, with DFT vs. golden</div>
+  <table><thead><tr><th>Metric</th><th>Golden</th><th>With DFT</th><th>Change</th></tr></thead>
+  <tbody><tr><td>Scannable flip-flops</td><td>—</td><td>92,325</td><td>100%</td></tr><tr><td>DFT rule violations</td><td>—</td><td>0</td><td></td></tr><tr><td>Scan chains / new ports</td><td>—</td><td>8 / 18</td><td></td></tr><tr><td>Cell area</td><td>10.74 mm²</td><td>11.38 mm²</td><td>+6.0%</td></tr><tr><td>Setup WNS, slow corner</td><td>+9.2 ps</td><td>+9.2 ps</td><td>unchanged</td></tr><tr><td>Clock-gated flops</td><td>98.64%</td><td>98.64%</td><td>unchanged</td></tr><tr><td>Power, typical corner</td><td>438.5 mW</td><td>490.8 mW</td><td>≈ +12%</td></tr><tr><td>Early-route overflow H / V</td><td>1.41 / 4.53%</td><td>2.25 / 5.07%</td><td>+0.8 / +0.5 pt</td></tr></tbody></table></div><p>Scan went in cleanly and timing didn’t change. It costs about 6% more area, mostly in blocks with a lot of registers, like the matrix engine’s register files. It also adds about 12% to estimated power, which matters more because power integrity was already the tightest part of the design. Routing congestion went up slightly and evenly, with no new hotspots. Genus already orders the chains by placement (11–18&thinsp;µm between neighboring flops, about 1.5&thinsp;m of scan wire in total), so reordering them later won’t gain much.</p><div class="figs"><figure><div class="frame plate" data-src="assets/img/dft-die.jpg" data-v=""   >
+    <img src="../../assets/img/dft-die.jpg" alt="Fig. 5.All eight scan chains drawn on the placed chip. Each long chain winds through two to five regions of the core." loading="lazy"></div><figcaption><b>Fig. 5.</b>All eight scan chains drawn on the placed chip. Each long chain winds through two to five regions of the core.</figcaption></figure><figure><div class="frame plate" data-src="assets/img/dft-util.jpg" data-v=""   >
+    <img src="../../assets/img/dft-util.jpg" alt="Fig. 6.Change in placement utilization after adding DFT. The extra area is spread across the core instead of piling up in one spot." loading="lazy"></div><figcaption><b>Fig. 6.</b>Change in placement utilization after adding DFT. The extra area is spread across the core instead of piling up in one spot.</figcaption></figure></div><figure class="chart"><svg viewBox="0 0 640 276" role="img" aria-label="How much each block’s cell area grew after adding scan. Blocks with lots of registers grew the most, and blocks that are mostly logic barely changed"><line class="gr" x1="210" x2="210" y1="8" y2="246"/><text class="tk" x="210" y="266" text-anchor="middle">0%</text><line class="gr" x1="281.2" x2="281.2" y1="8" y2="246"/><text class="tk" x="281.2" y="266" text-anchor="middle">5%</text><line class="gr" x1="352.4" x2="352.4" y1="8" y2="246"/><text class="tk" x="352.4" y="266" text-anchor="middle">10%</text><line class="gr" x1="423.6" x2="423.6" y1="8" y2="246"/><text class="tk" x="423.6" y="266" text-anchor="middle">15%</text><line class="gr" x1="494.8" x2="494.8" y1="8" y2="246"/><text class="tk" x="494.8" y="266" text-anchor="middle">20%</text><line class="gr" x1="566" x2="566" y1="8" y2="246"/><text class="tk" x="566" y="266" text-anchor="middle">25%</text><g class="bar"><title>matrix-engine registers: 21.6%</title><rect x="0" y="8" width="640" height="34" fill="transparent"/><path d="M210 17H514.5840000000001q3 0 3 3V30q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="30" text-anchor="end">matrix-engine registers</text>
+        <text class="vl" x="524.5840000000001" y="30" text-anchor="start">21.6%</text></g><g class="bar"><title>processing-element array: 11.6%</title><rect x="0" y="42" width="640" height="34" fill="transparent"/><path d="M210 51H372.18399999999997q3 0 3 3V64q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="64" text-anchor="end">processing-element array</text>
+        <text class="vl" x="382.18399999999997" y="64" text-anchor="start">11.6%</text></g><g class="bar"><title>matrix engine: 10.4%</title><rect x="0" y="76" width="640" height="34" fill="transparent"/><path d="M210 85H355.096q3 0 3 3V98q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="98" text-anchor="end">matrix engine</text>
+        <text class="vl" x="365.096" y="98" text-anchor="start">10.4%</text></g><g class="bar"><title>vector back end: 7.4%</title><rect x="0" y="110" width="640" height="34" fill="transparent"/><path d="M210 119H312.376q3 0 3 3V132q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="132" text-anchor="end">vector back end</text>
+        <text class="vl" x="322.376" y="132" text-anchor="start">7.4%</text></g><g class="bar"><title>vector divider: 5.2%</title><rect x="0" y="144" width="640" height="34" fill="transparent"/><path d="M210 153H281.048q3 0 3 3V166q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="166" text-anchor="end">vector divider</text>
+        <text class="vl" x="291.048" y="166" text-anchor="start">5.2%</text></g><g class="bar"><title>vector dispatch: 1.2%</title><rect x="0" y="178" width="640" height="34" fill="transparent"/><path d="M210 187H224.088q3 0 3 3V200q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="200" text-anchor="end">vector dispatch</text>
+        <text class="vl" x="234.088" y="200" text-anchor="start">1.2%</text></g><g class="bar"><title>vector permute / reduce: 0.8%</title><rect x="0" y="212" width="640" height="34" fill="transparent"/><path d="M210 221H218.392q3 0 3 3V234q0 3 -3 3H210Z"/>
+        <text class="tk lb" x="198" y="234" text-anchor="end">vector permute / reduce</text>
+        <text class="vl" x="228.392" y="234" text-anchor="start">0.8%</text></g><line class="ax" x1="210" x2="210" y1="8" y2="246"/></svg><figcaption><b>Fig. 7.</b>How much each block’s cell area grew after adding scan. Blocks with lots of registers grew the most, and blocks that are mostly logic barely changed.</figcaption></figure><p>The CoralNPU RTL, the wrapper and the rest of the implementation flow are the work of the wider team. This page only covers my DFT work.</p><nav class="pager"><a href="../../experience/">← 2&ensp;Contents</a><span class="pg">— 2.1 —</span><a href="../../experience/cadence/">2.2&ensp;Cadence →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>

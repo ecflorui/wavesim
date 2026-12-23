@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../../" data-page="research-jscm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Native CSI Feedback, Live on Real Radios · Krish Singh</title>
+<meta name="description" content="Our lab worked with InterDigital to build a live hardware demo of JSCM, a new way for a phone to send channel feedback.">
+<link rel="canonical" href="https://singhkrish.com/research/jscm/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://singhkrish.com/research/jscm/">
+<meta property="og:title" content="AI-Native CSI Feedback, Live on Real Radios · Krish Singh">
+<meta property="og:description" content="Our lab worked with InterDigital to build a live hardware demo of JSCM, a new way for a phone to send channel feedback.">
+<meta property="og:image" content="https://singhkrish.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A 3D chip package etched with the name Krish Singh, its pins labeled About, Experience, Research, Projects, Skills and Contact.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Krish Singh","item":"https://singhkrish.com/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://singhkrish.com/research/"},{"@type":"ListItem","position":3,"name":"AI-native 6G demo","item":"https://singhkrish.com/research/jscm/"}]}
+</script>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/style.css">
+<script>
+try{document.documentElement.dataset.pkg=localStorage.getItem('ks-look')||'epoxy'}catch(e){document.documentElement.dataset.pkg='epoxy'}
+</script>
+</head>
+<body class="open">
+
+<header class="top">
+  <div class="brand"><a href="../../" class="me" data-home>Krish Singh<span class="tag" id="tagline"><span>ECE at UT Austin</span><i> · </i><span>digital and physical design</span><i> · </i><span>graduating Dec. 2027</span></span></a></div>
+  <a class="cv" id="cv" href="../../assets/resume.pdf" target="_blank" rel="noopener">CV</a>
+  <div class="look-wrap">
+    <button type="button" id="look" aria-label="Color options" title="Color options" aria-expanded="false" aria-controls="themes"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <div class="themes" id="themes" role="group" aria-label="Color options" hidden>
+      <button type="button" data-t="epoxy">Epoxy</button>
+      <button type="button" data-t="ceramic">Ceramic</button>
+      <button type="button" data-t="blueprint">Blueprint</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="chip-wrap" id="chipwrap">
+    <canvas id="chip" aria-label="A 3D model of an integrated-circuit package with the name Krish Singh etched on top"></canvas>
+  </div>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ol class="pins" id="pins"><li class="l" data-i="0"><a href="../../about/"><span class="n">PIN 01</span><span class="t">About</span><span class="d">background &amp; coursework</span></a></li><li class="l" data-i="1"><a href="../../experience/"><span class="n">PIN 02</span><span class="t">Experience</span><span class="d">Longhorn Silicon · Cadence</span></a></li><li class="l" data-i="2"><a href="../../research/"><span class="n">PIN 03</span><span class="t">Research</span><span class="d">AI-native 6G · GPU tools</span></a></li><li class="r" data-i="3"><a href="../../projects/"><span class="n">PIN 04</span><span class="t">Projects</span><span class="d">chips, simulators, GPU code</span></a></li><li class="r" data-i="4"><a href="../../skills/"><span class="n">PIN 05</span><span class="t">Skills</span><span class="d">tools &amp; languages</span></a></li><li class="r" data-i="5"><a href="../../contact/"><span class="n">PIN 06</span><span class="t">Contact</span><span class="d">email, LinkedIn, CV</span></a></li></ol>
+  <p class="fig1"><span class="fl">Figure 1.</span> <span id="cap">A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.</span></p>
+  <p class="margin" aria-hidden="true">KS-2027 &nbsp;·&nbsp; rev. A &nbsp;·&nbsp; Austin, TX</p>
+</main>
+
+<article class="sheet" id="sheet" aria-hidden="false" tabindex="-1">
+  <div class="runhead"><span id="rh-l"></span><button type="button" class="x" id="close">Close&ensp;✕</button></div>
+  <div class="paper" id="paper"><nav class="tabs" aria-label="Research pages"><a href="../../research/" >Contents</a><a href="../../research/jscm/" aria-current="page"><span class="no">3.1</span>AI-native 6G demo</a><a href="../../research/utsim/" ><span class="no">3.2</span>UtSIM</a><a href="../../research/covert/" ><span class="no">3.3</span>RL for covert wireless</a><a href="../../research/superposition/" ><span class="no">3.4</span>Interference shaping</a></nav><h1 class="pt"><span class="no">3.1</span>AI-Native CSI Feedback, Live on Real Radios</h1><div class="meta"><span>OpenAirInterface, CUDA / TensorRT, USRP X410 · with InterDigital · 2026</span></div><p class="abstract"><b>Abstract</b>—Our lab worked with InterDigital to build a live hardware demo of <em>JSCM</em>, a new way for a phone to send channel feedback. Today a phone describes its channel to the base station using a fixed codebook, and in our demo a neural network does that job instead. We presented it at the Brooklyn 6G Summit [<a href="../../research/">2</a>]. My part was getting the neural networks to run inside the real-time 5G stack.</p><h3><span class="no">3.1.1</span>The idea</h3><p>In today’s 5G, a phone reports its downlink channel to the base station by picking an entry from a standard codebook (Type-I). If the uplink gets too noisy, that report is lost and throughput drops sharply. With JSCM, a neural encoder on the phone turns its channel estimate into analog values, called latents, and sends them over the same uplink resource. A decoder at the base station uses them to rebuild the precoder. As the uplink gets worse, the precoder gets noisier but doesn’t disappear, so throughput falls gradually instead of all at once.</p><figure class="anim"><div class="an-box"><div class="pan"><div class="frame an-jscm" data-anim="jscm"></div></div></div><figcaption><b>Fig. 2.</b>Top: one cycle of the feedback loop. Bottom: the comparison the demo is built to show. Both phones share one emulated channel and the same feedback budget, and only the encoding is different. The curves are illustrations, not measurements.</figcaption></figure><h3><span class="no">3.1.2</span>The testbed</h3><p>The base station and the phone each run on their own computer with a USRP X410 software radio. Between the radios sits a Keysight PROPSIM FS16 channel emulator. It plays back channels that were ray-traced in Keysight RaySim from a 3D model of central Helsinki, so every run sees the same realistic city channel, with up to four users.</p><div class="tab wrap"><div class="cap"><b>Table I</b>Testbed hardware</div>
+  <table><thead><tr><th>Part</th><th>What it is</th></tr></thead>
+  <tbody><tr><td>Hosts (base station and UE)</td><td>NVIDIA RTX A4000 GPU, 20-core Intel Xeon W7-2475X, Mellanox ConnectX-6 network card</td></tr><tr><td>Radios</td><td>NI / Ettus USRP X410 software-defined radios</td></tr><tr><td>Channel</td><td>Keysight PROPSIM FS16 emulator, four UEs and four antennas</td></tr><tr><td>Scene</td><td>Channel impulse responses ray-traced in Keysight RaySim from a Helsinki city model</td></tr><tr><td>Stack</td><td>OpenAirInterface 5G, with the networks running in CUDA / TensorRT</td></tr></tbody></table></div><div class="figs"><figure class="wide"><div class="frame" data-src="assets/img/raysim-helsinki.jpg" data-v=""   data-fixed style="--r:1400/1000">
+    <img src="../../assets/img/raysim-helsinki.jpg" alt="Fig. 3.The RaySim scene, with ray paths from a rooftop base station to four users in a Helsinki square. The emulator replays these channels between the radios." loading="lazy"></div><figcaption><b>Fig. 3.</b>The RaySim scene, with ray paths from a rooftop base station to four users in a Helsinki square. The emulator replays these channels between the radios.</figcaption></figure></div><h3><span class="no">3.1.3</span>My part</h3><ul><li>I added C hooks to OpenAirInterface’s physical layer, with lock-free ring buffers between the real-time stack and the CUDA / TensorRT inference. This lets the encoder and decoder run inside the loop without slowing it down.</li><li>Everything has to fit a tight budget. The latents have to fit in the 64 complex resource elements of one PUCCH format-2 report. A full loop takes about 5&thinsp;ms, and most of that is spent waiting for TDD uplink and downlink slots, not computing.</li></ul><nav class="pager"><a href="../../research/">← 3&ensp;Contents</a><span class="pg">— 3.1 —</span><a href="../../research/utsim/">3.2&ensp;UtSIM →</a></nav></div>
+</article>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../../js/vendor/three.min.js"></script>
+<script src="../../js/content.js"></script>
+<script src="../../js/chip.js"></script>
+<script src="../../js/anim.js"></script>
+<script src="../../js/main.js"></script>
+</body>
+</html>
