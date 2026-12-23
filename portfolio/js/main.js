@@ -89,15 +89,20 @@ layout();
 if (document.fonts) document.fonts.ready.then(layout);
 
 /* ------------------------------------------------------------ themes */
-function theme(t, quiet) {
+function theme(t, quiet) {   // quiet: applied at load, so don't record it as the visitor's choice
   root.dataset.pkg = t;
-  try { localStorage.setItem('ks-theme', t); } catch (e) {}
+  if (!quiet) try { localStorage.setItem('ks-look', t); } catch (e) {}
   $$('.themes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
   if (gl) Chip.setTheme(t, quiet);
   if (live) live.recolor();
   anims.forEach(a => a.recolor());
 }
-$$('.themes button').forEach(b => b.addEventListener('click', () => theme(b.dataset.t)));
+$$('.themes button').forEach(b => b.addEventListener('click', () => { theme(b.dataset.t); looks(false); $('#look').focus(); }));
+
+/* the color options sit behind a small icon */
+function looks(on) { $('#themes').hidden = !on; $('#look').setAttribute('aria-expanded', on); }
+$('#look').addEventListener('click', () => looks($('#themes').hidden));
+document.addEventListener('click', e => { if (!e.target.closest('.look-wrap')) looks(false); });
 
 /* ------------------------------------------------------------ media */
 function frame(f, num) {
@@ -206,7 +211,7 @@ function chart(c, num) {
 
 const LIVE = (fig, eqn) => `<figure class="live"><div class="frame"><canvas id="live" aria-label="Interactive wave simulation"></canvas></div>
   <div class="ctl" role="group" aria-label="Initial condition"><button type="button" data-p="two" aria-pressed="true">Two sources</button><button type="button" data-p="slit" aria-pressed="false">Double slit</button><button type="button" data-p="free" aria-pressed="false">Free field</button><button type="button" data-p="reset">Reset</button></div>
-  <figcaption><b>Fig. ${fig}.</b>A two-dimensional analogue of Eq. (${eqn || 1}), integrated live in your browser on a <span id="live-n"></span> grid with a five-point stencil and absorbing borders. Click or drag inside the frame to excite the field.</figcaption></figure>`;
+  <figcaption><b>Fig. ${fig}.</b>A 2D version of Eq. (${eqn || 1}), running live in your browser on a <span id="live-n"></span> grid. Waves fade out at the edges instead of bouncing back. Click or drag to make your own.</figcaption></figure>`;
 
 /* ------------------------------------------------------------ sections, typeset as a paper */
 const PAGED = id => !!(D[id] && D[id].pages);
@@ -274,11 +279,11 @@ function render(id, pid) {
     h += sub(`${n}.1`, 'Education');
     h += Tb({ caption: 'Degree', head: ['Institution', 'Degree', 'Expected'], rows: a.education });
     h += sub(`${n}.2`, 'Coursework');
-    h += `<p>Courses taken in residence at UT Austin, limited to mathematics and engineering.</p>`;
+    h += `<p>The math and engineering courses I’ve taken at UT Austin.</p>`;
     h += Tb(a.courses, true);
   }
   if (id === 'skills') {
-    h += `<p>Tools and methods I have used in coursework, research and industry.</p>`;
+    h += `<p>What I’ve used in classes, research and industry.</p>`;
     h += Tb({ caption: 'Technical skills', head: ['Area', 'Tools and languages'], rows: D.skills }, true);
   }
   if (id === 'contact') {
@@ -377,6 +382,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-home]')) h
 $('#close').addEventListener('click', home);
 addEventListener('keydown', e => {
   if (e.target.closest('input,textarea')) return;
+  if (e.key === 'Escape' && !$('#themes').hidden) { looks(false); return $('#look').focus(); }
   if (e.key === 'Escape') { if (lb.classList.contains('on')) return unzoom(); if (current) home(); }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (/^[1-6]$/.test(e.key)) location.hash = IDS[+e.key - 1];

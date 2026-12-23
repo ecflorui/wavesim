@@ -24,26 +24,26 @@ window.SITE = {
     ["GitHub", "https://github.com/ecflorui"],
     ["LinkedIn", "https://www.linkedin.com/in/krishsingh2006/"]
   ],
-  caption: "KS-2027 in a 48-lead quad flat package, turning slowly. Six of the leads are wired to the sections of this page. Select one, or drag to spin it.",
+  caption: "A 48-pin chip package. Six of the pins open sections of this site. Click one, or drag the chip to spin it.",
 
   /* The six navigation pins, in order. `id` must match a key in `sections`. */
   pins: [
-    ["about", "About", "abstract & coursework"],
+    ["about", "About", "background & coursework"],
     ["experience", "Experience", "Longhorn Silicon · Cadence"],
     ["research", "Research", "AI-native 6G · GPU tools"],
-    ["projects", "Projects", "silicon, simulators, CUDA"],
+    ["projects", "Projects", "chips, simulators, GPU code"],
     ["skills", "Skills", "tools & languages"],
-    ["contact", "Contact", "correspondence"]
+    ["contact", "Contact", "email, LinkedIn, CV"]
   ],
 
   sections: {
     /* ------------------------------------------------------------------ about */
     about: {
       abstract: [
-        "I study Electrical and Computer Engineering at The University of Texas at Austin. My work sits between the transistor and the program: physical design and timing closure of digital ICs, design for test, GPU computing, and computer architecture.",
-        "In summer 2026 I was a digital IC design intern at Cadence, taking designs from RTL to a signed-off layout. Since fall 2026 I have been on Longhorn Silicon’s physical-design team, where I added scan test to a student-built neural-processing chip."
+        "I’m an Electrical and Computer Engineering student at The University of Texas at Austin. I like working close to the hardware: physical design and timing closure for digital chips, design for test, GPU computing, and computer architecture.",
+        "In summer 2026 I interned at Cadence as a digital IC designer, taking designs from RTL to a signed-off layout. Since fall 2026 I’ve been on the physical design team at Longhorn Silicon, where I added scan test to a neural-processing chip that students are building."
       ],
-      seeking: "Internships and new-graduate roles in digital design, physical design, and GPU or CPU architecture.",
+      seeking: "internships and new-graduate roles in digital design, physical design, and GPU or CPU architecture.",
       terms: "VLSI, physical design, static timing analysis, design for test, CUDA, computer architecture",
       portrait: { src: "assets/img/portrait.jpg", caption: "The author." },
       education: [
@@ -51,7 +51,7 @@ window.SITE = {
       ],
       /* Math and engineering courses taken at UT (no credit by exam). */
       courses: {
-        caption: "Mathematics and engineering coursework at UT Austin",
+        caption: "Math and engineering courses at UT Austin",
         head: ["Course", "Title", "Term"],
         rows: [
           "Electrical & computer engineering",
@@ -79,7 +79,7 @@ window.SITE = {
 
     /* ------------------------------------------------------------- experience */
     experience: {
-      intro: "Two roles in chip implementation: physical design on a student tape-out team, and a summer of RTL-to-GDSII at an EDA company. Each has its own page.",
+      intro: "I’ve worked on chip implementation in two places: a student team that builds real chips, and a summer internship at Cadence.",
       pages: [
         {
           id: "longhorn",
@@ -89,29 +89,29 @@ window.SITE = {
           where: "UT Austin",
           when: "Fall 2026 – present",
           abstract:
-            "Longhorn Silicon is a student organization at UT Austin that takes real designs to tape-out. Since fall 2026 the team has been implementing Google’s open-source <em>CoralNPU</em> neural-processing core on the SkyWater 130&thinsp;nm process, inside ChipFoundry’s Double-Wide OpenFrame multi-project wafer, using a Cadence Genus / Innovus flow. My part was design for test: adding muxed-scan DFT to the synthesis flow so every flip-flop on the chip can be shifted, captured and observed by a tester, then measuring what that costs in area, power, timing and routing.",
+            "Longhorn Silicon is a student organization at UT Austin that takes real chip designs to tape-out. Since fall 2026 the team has been implementing Google’s open-source <em>CoralNPU</em> neural-processing core on the SkyWater 130&thinsp;nm process, as part of ChipFoundry’s Double-Wide OpenFrame multi-project wafer, using Cadence Genus and Innovus. I worked on design for test. I added scan to the synthesis flow so a tester can load and read every flip-flop on the chip, then measured what that costs in area, power, timing and routing.",
           body: [
-            { h: "What scan insertion is" },
-            { p: "Muxed scan puts a 2-to-1 multiplexer in front of each flip-flop. In functional mode the flop loads its normal data; with <code>scan_en</code> high it loads the previous flop’s output instead, so every register on the die links into long shift registers. A tester shifts a pattern in, pulses the clock once to capture the logic’s response, and shifts the result out. Automatic test-pattern generation (ATPG) uses this to find manufacturing defects." },
-            { anim: "scan", caption: "A scan chain in motion. With SE = 1 each clock shifts the test pattern one flop down the chain; one clock with SE = 0 captures the logic’s response into every flop; then the response shifts out while the next pattern shifts in." },
+            { h: "What scan does" },
+            { p: "Scan puts a 2-to-1 multiplexer in front of each flip-flop. Normally the flop loads its usual data. When <code>scan_en</code> is high, it loads the previous flop’s output instead, which links the registers on the chip into long shift registers. A tester can then shift a pattern in, pulse the clock once to capture how the logic responds, and shift the result back out. Automatic test-pattern generation (ATPG) tools use this to find manufacturing defects." },
+            { anim: "scan", caption: "A scan chain at work. While SE = 1, each clock moves the test pattern one flop down the chain. One clock with SE = 0 captures the logic’s response in every flop. The response then shifts out as the next pattern shifts in." },
 
             { h: "What I did" },
             { list: [
-              "Added scan to both synthesis stages of the flow (generic synthesis and iSpatial physical synthesis in Genus) with three additions per stage script: DFT setup, scan insertion, and a scan-DEF export so placement can reorder chains.",
-              "Debugged the first run, where only 0.5% of flops were scannable. The cause was in the RTL: the integrated clock gates had their test-enable pin tied to 0, so with the core’s 98.6% clock gating almost every flop lost its clock in shift mode. I rewired the gates’ test-enable to the new <code>scan_en</code> port inside Genus, leaving the RTL untouched, which took coverage to 100%.",
-              "Stitched 92,325 flops into 8 chains with zero DFT rule violations, and wrote Python and Tcl scripts to pull placement density, utilization change and chain routes out of the tools for review.",
-              "Quantified the cost against the golden (no-DFT) design and wrote it up for the team’s design review, along with the open items: a scan pin plan on shared GPIOs, place-and-route on the DFT netlist, IR re-analysis and ATPG."
+              "I added scan to both synthesis stages in Genus: generic synthesis and iSpatial physical synthesis. Each stage’s script got three additions: the DFT setup, the scan insertion itself, and a scan-DEF export so placement can reorder the chains.",
+              "In the first run, only 0.5% of the flops could be scanned. The cause was in the RTL: the clock gates had their test-enable pin tied to 0. Since 98.6% of the core is clock-gated, almost every flop lost its clock in shift mode. I rewired those pins to the new <code>scan_en</code> port inside Genus, without touching the RTL, and coverage went to 100%.",
+              "I connected 92,325 flops into 8 chains with no DFT rule violations, and wrote Python and Tcl scripts to pull placement density, utilization changes and chain routes out of the tools for review.",
+              "I compared the result with the original design without DFT (the “golden” design) and wrote it up for the team’s design review. I also listed what’s left: a plan for sharing scan pins with GPIOs, place-and-route on the DFT netlist, another IR-drop analysis, and ATPG."
             ] },
             { chart: {
               kind: "bar",
-              caption: "Share of flip-flops that are scannable after mapping: two synthesis runs, then physical synthesis. Run 1 had the clock gates’ test enable tied off; later runs drive it from <code>scan_en</code>",
+              caption: "Share of flip-flops that can be scanned, over two synthesis runs and then physical synthesis. In run 1 the clock gates’ test enable was tied off; after that it was driven by <code>scan_en</code>",
               unit: "%",
               max: 100,
               data: [["Run 1", 0.5], ["Run 2", 100], ["Physical", 100]]
             } },
             { chart: {
               kind: "hbar",
-              caption: "Flops per scan chain, which is also the shift cycles per test pattern. Five balanced chains carry the core clock; three short chains serve other clock domains",
+              caption: "Flops in each scan chain, which is also how many clocks it takes to shift in one test pattern. Five balanced chains run on the core clock, and three short ones cover the other clocks",
               data: [["chain 0 · core clock", 18109], ["chain 4 · core clock", 18109], ["chain 5 · core clock", 18109], ["chain 6 · core clock", 18109], ["chain 7 · core clock", 18109], ["chain 3 · host clock", 1538], ["chain 2 · JTAG rise", 241], ["chain 1 · JTAG fall", 1]]
             } },
 
@@ -130,18 +130,18 @@ window.SITE = {
                 ["Early-route overflow H / V", "1.41 / 4.53%", "2.25 / 5.07%", "+0.8 / +0.5 pt"]
               ]
             } },
-            { p: "Scan went in clean and timing did not move. The cost is about 6% area, mostly in register-heavy blocks such as the matrix-engine register files, and about 12% estimated power, which matters most because power integrity was already the design’s tightest margin. Congestion rose slightly and evenly with no new hotspot. Because Genus already orders chains by placement (11–18&thinsp;µm between neighboring flops, about 1.5&thinsp;m of scan wire in total), later chain reordering has little left to recover." },
+            { p: "Scan went in cleanly and timing didn’t change. It costs about 6% more area, mostly in blocks with a lot of registers, like the matrix engine’s register files. It also adds about 12% to estimated power, which matters more because power integrity was already the tightest part of the design. Routing congestion went up slightly and evenly, with no new hotspots. Genus already orders the chains by placement (11–18&thinsp;µm between neighboring flops, about 1.5&thinsp;m of scan wire in total), so reordering them later won’t gain much." },
             { figs: [
-              { src: "assets/img/dft-die.jpg", caption: "All eight scan chains drawn on the placed die. Each long chain snakes through two to five regions of the core.", plate: true },
-              { src: "assets/img/dft-util.jpg", caption: "Placement utilization, DFT minus golden. The extra area is spread across the core rather than piling up in one place.", plate: true }
+              { src: "assets/img/dft-die.jpg", caption: "All eight scan chains drawn on the placed chip. Each long chain winds through two to five regions of the core.", plate: true },
+              { src: "assets/img/dft-util.jpg", caption: "Change in placement utilization after adding DFT. The extra area is spread across the core instead of piling up in one spot.", plate: true }
             ] },
             { chart: {
               kind: "hbar",
-              caption: "Cell-area growth from scan, by block. Register-heavy blocks grow most; logic-heavy blocks barely change",
+              caption: "How much each block’s cell area grew after adding scan. Blocks with lots of registers grew the most, and blocks that are mostly logic barely changed",
               unit: "%",
               data: [["matrix-engine registers", 21.6], ["processing-element array", 11.6], ["matrix engine", 10.4], ["vector back end", 7.4], ["vector divider", 5.2], ["vector dispatch", 1.2], ["vector permute / reduce", 0.8]]
             } },
-            { p: "<em>Context.</em> The CoralNPU RTL, the wrapper and the rest of the implementation flow are the work of the wider team; this page covers only the DFT work." }
+            { p: "The CoralNPU RTL, the wrapper and the rest of the implementation flow are the work of the wider team. This page only covers my DFT work." }
           ],
           links: []
         },
@@ -207,8 +207,8 @@ window.SITE = {
       where: "UT Austin",
       when: "Jul. 2025 – present",
       abstract:
-        "In the lab I work where wireless systems meet GPUs: running neural networks inside a real-time 5G stack, building simulation tools, and testing learned policies on real radios.",
-      intro: "Four threads of work in the lab, each on its own page. Citations in the text point to the list below.",
+        "I work where wireless systems meet GPUs. That means running neural networks inside a real-time 5G stack, building simulation tools, and testing learned policies on real radios.",
+      intro: "I’ve worked on four things in the lab, and each has its own page. The numbers in brackets refer to the list at the bottom.",
       pages: [
         {
           id: "jscm",
@@ -216,13 +216,13 @@ window.SITE = {
           title: "AI-Native CSI Feedback, Live on Real Radios",
           meta: "OpenAirInterface, CUDA / TensorRT, USRP X410 · with InterDigital · 2026",
           abstract:
-            "With InterDigital, the lab built a live hardware demo of <em>JSCM</em> closed-loop channel feedback, in which a neural network replaces the codebook a phone uses to tell the base station what its channel looks like. We presented it at the Brooklyn 6G Summit [<a href=\"#research\">2</a>]. My part was getting the neural networks to run inside the real-time 5G stack.",
+            "Our lab worked with InterDigital to build a live hardware demo of <em>JSCM</em>, a new way for a phone to send channel feedback. Today a phone describes its channel to the base station using a fixed codebook, and in our demo a neural network does that job instead. We presented it at the Brooklyn 6G Summit [<a href=\"#research\">2</a>]. My part was getting the neural networks to run inside the real-time 5G stack.",
           body: [
             { h: "The idea" },
-            { p: "In today’s 5G, a phone reports the downlink channel to the base station as an index into a standard codebook (Type-I). When the uplink gets noisy, that report is lost and throughput falls off a cliff. JSCM instead has a neural encoder on the phone turn its channel estimate into analog latents that ride on the same uplink resource, and a decoder at the base station rebuild the precoder from them. As the uplink degrades, the precoder gets noisier rather than disappearing, so throughput slopes down instead of collapsing." },
-            { anim: "jscm", caption: "One cycle of the closed loop (top), and the comparison the demo is built to show (bottom). Both phones share one emulated channel and one feedback budget; only the encoding differs. The curves are schematic, not measurements." },
+            { p: "In today’s 5G, a phone reports its downlink channel to the base station by picking an entry from a standard codebook (Type-I). If the uplink gets too noisy, that report is lost and throughput drops sharply. With JSCM, a neural encoder on the phone turns its channel estimate into analog values, called latents, and sends them over the same uplink resource. A decoder at the base station uses them to rebuild the precoder. As the uplink gets worse, the precoder gets noisier but doesn’t disappear, so throughput falls gradually instead of all at once." },
+            { anim: "jscm", caption: "Top: one cycle of the feedback loop. Bottom: the comparison the demo is built to show. Both phones share one emulated channel and the same feedback budget, and only the encoding is different. The curves are illustrations, not measurements." },
             { h: "The testbed" },
-            { p: "The base station and the phone each run on their own host and drive a USRP X410 software radio. Between the radios, a Keysight PROPSIM FS16 channel emulator plays back channels ray-traced in Keysight RaySim from a 3D scene of central Helsinki, so every run sees the same realistic city multipath, for up to four users." },
+            { p: "The base station and the phone each run on their own computer with a USRP X410 software radio. Between the radios sits a Keysight PROPSIM FS16 channel emulator. It plays back channels that were ray-traced in Keysight RaySim from a 3D model of central Helsinki, so every run sees the same realistic city channel, with up to four users." },
             { table: {
               caption: "Testbed hardware",
               head: ["Part", "What it is"],
@@ -234,11 +234,11 @@ window.SITE = {
                 ["Stack", "OpenAirInterface 5G, with the networks running in CUDA / TensorRT"]
               ]
             }, wrap: true },
-            { figs: [{ src: "assets/img/raysim-helsinki.jpg", caption: "The RaySim scene: ray paths from the base station on a rooftop to four users in a Helsinki square. These channels are what the emulator replays between the radios.", wide: true, ratio: "1400/1000" }] },
+            { figs: [{ src: "assets/img/raysim-helsinki.jpg", caption: "The RaySim scene, with ray paths from a rooftop base station to four users in a Helsinki square. The emulator replays these channels between the radios.", wide: true, ratio: "1400/1000" }] },
             { h: "My part" },
             { list: [
-              "Integrating C hooks into the OpenAirInterface physical layer, with lock-free ring buffers between the real-time stack and CUDA / TensorRT inference, so the encoder and decoder run inside the loop without stalling it.",
-              "Working to the budget: the latents fit in 64 complex resource elements of one PUCCH format-2 report, and a full closed loop takes about 5&thinsp;ms, set mostly by waiting for TDD uplink and downlink slots rather than by compute."
+              "I added C hooks to OpenAirInterface’s physical layer, with lock-free ring buffers between the real-time stack and the CUDA / TensorRT inference. This lets the encoder and decoder run inside the loop without slowing it down.",
+              "Everything has to fit a tight budget. The latents have to fit in the 64 complex resource elements of one PUCCH format-2 report. A full loop takes about 5&thinsp;ms, and most of that is spent waiting for TDD uplink and downlink slots, not computing."
             ] }
           ],
           links: []
@@ -249,47 +249,47 @@ window.SITE = {
           title: "UtSIM: Wireless Coverage in a Real City",
           meta: "Python, NVIDIA Sionna RT · teaching tool",
           abstract:
-            "UtSIM is an interactive tool I built on NVIDIA Sionna RT. You place base stations on a map of the UT Austin campus, set transmit power, noise floor, SNR threshold and carrier frequency, and it ray-traces coverage through the actual buildings. It is now used as a teaching aid in undergraduate wireless courses.",
+            "UtSIM is an interactive tool I built on NVIDIA Sionna RT. You place base stations on a map of the UT Austin campus and set the transmit power, noise floor, SNR threshold and carrier frequency. It then traces rays through the actual buildings to show your coverage. It’s now used to teach undergraduate wireless courses.",
           body: [
-            { figs: [{ src: "assets/video/utsim-demo.mp4", type: "video", controls: true, poster: "assets/img/utsim-poster.jpg", caption: "UtSIM demo: placing base stations on campus, changing radio parameters, and computing coverage with Sionna RT.", wide: true, ratio: "1280/658" }] },
+            { figs: [{ src: "assets/video/utsim-demo.mp4", type: "video", controls: true, poster: "assets/img/utsim-poster.jpg", caption: "UtSIM demo: placing base stations on campus, changing the radio settings, and computing coverage with Sionna RT.", wide: true, ratio: "1280/658" }] },
             { h: "Why ray tracing" },
-            { p: "Textbook path-loss formulas treat a city as an average. Ray tracing follows actual reflections and diffractions off actual buildings, so students can see why a base station on one corner covers a quad while one across the street leaves it dark, and how coverage shrinks as the carrier frequency rises." }
+            { p: "Textbook path-loss formulas treat a city as an average. Ray tracing follows real reflections and diffractions off real buildings. Students can see why a base station on one corner covers a whole quad while one across the street leaves it dark, and how coverage shrinks as the carrier frequency goes up." }
           ],
           links: []
         },
         {
           id: "covert",
-          short: "Learning covert links",
+          short: "RL for covert wireless",
           title: "Learning Covert Communication in a Digital Twin",
           meta: "Reinforcement learning, Sionna, USRP · co-author · 2026",
           abstract:
-            "Covert communication means sending a message without an eavesdropper being able to detect or decode it. I co-authored a paper [<a href=\"#research\">1</a>] in which a reinforcement-learning policy learns how to transmit covertly inside a digital twin of the radio environment, and is then deployed on a hardware-in-the-loop testbed built from USRPs and a channel emulator.",
+            "Covert communication means sending a message so that an eavesdropper can’t detect or decode it. I co-authored a paper [<a href=\"#research\">1</a>] where a reinforcement-learning policy learns to do this inside a digital twin of the radio environment. We then ran the trained policy on a testbed with real USRP radios and a channel emulator.",
           body: [
             { h: "Why a digital twin" },
-            { p: "A learned policy needs thousands of trials, and running them over the air is slow and hard to repeat. A digital twin, a ray-traced copy of the real site, lets the policy train safely and quickly on realistic channels. The same channels then drive a channel emulator wired to real radios, which tests whether what was learned in simulation survives real hardware." }
+            { p: "A policy needs thousands of trials to learn, and running those over the air is slow and hard to repeat. A digital twin is a ray-traced copy of the real site, so the policy can train on it quickly, safely and on realistic channels. We then play the same channels through an emulator connected to real radios, to see if what it learned in simulation still works on hardware." }
           ],
           links: []
         },
         {
           id: "superposition",
-          short: "Hiding in interference",
+          short: "Interference shaping",
           title: "Covert Communication by Shaping Interference",
           meta: "Physical-layer security, beamforming, Sionna, USRP · ongoing",
           abstract:
-            "Ongoing work on physical-layer security: instead of encrypting a message, shape what the radio transmits so that only the intended receiver can make sense of it. A transmitter sends its message on top of deliberately structured interference, aimed so that the interference cancels where the receiver is and drowns the signal out everywhere else, even for eavesdroppers whose positions it does not know.",
+            "This is ongoing work on physical-layer security. Instead of encrypting a message, we shape what the radio transmits so that only the intended receiver can make sense of it. The transmitter sends its message together with carefully designed interference. That interference cancels out where the receiver is and drowns out the message everywhere else, even for eavesdroppers whose locations we don’t know.",
           body: [
-            { anim: "cover", caption: "The idea, drawn for a two-antenna transmitter (Alice). The message (solid) is beamformed toward Bob; the interference (wavy) is sent with a null pointed at Bob. Bob hears the message cleanly, while listeners in other directions (Willies) hear it buried under interference. The patterns are those of an ideal two-element array, for illustration only." },
-            { h: "The questions" },
+            { anim: "cover", caption: "The idea with a two-antenna transmitter (Alice). The message (solid) is aimed at Bob, and the interference (wavy) is sent so that it cancels in Bob’s direction. Bob hears the message clearly, while listeners in other directions (Willies) hear it buried in interference. The patterns are for an ideal two-antenna array and are only an illustration." },
+            { h: "What we’re asking" },
             { list: [
-              "How should the message and the interference be shaped so the message gets through only at the intended receiver?",
-              "Does that still hold when the transmitter’s view of the channel is imperfect, and when real multipath from buildings bends the interference out of shape?",
-              "Can a learning-based optimizer find good transmit settings from data, using a digital twin as a safe, realistic place to train before going on air?"
+              "How should we shape the message and the interference so the message only gets through to the intended receiver?",
+              "Does it still work when the transmitter doesn’t know the channel perfectly, or when reflections off buildings distort the interference?",
+              "Can a learning-based optimizer find good transmit settings from data, training in a digital twin before it goes on air?"
             ] },
-            { h: "What I have learned" },
+            { h: "What I’ve learned" },
             { list: [
-              "<em>Beamforming and null steering:</em> how a few antennas with the right phases add a signal up in one direction and cancel it in another, and how sharp, or fragile, those nulls are.",
-              "<em>The sim-to-real gap:</em> a null that is perfect in simulation can fill in on hardware from channel-estimation error and radio impairments, so ideas have to be checked on real radios, not only in simulation.",
-              "<em>Working across the stack:</em> moving between ray-traced simulation in Sionna, channel-emulator testbeds and software radios, and keeping all three describing the same scene."
+              "<em>Beamforming and null steering.</em> With the right phases, a few antennas can add a signal up in one direction and cancel it in another. I’ve also learned how sharp, and how fragile, those nulls are.",
+              "<em>The gap between simulation and hardware.</em> A null that looks perfect in simulation can fill in on real hardware because of channel-estimation error and radio imperfections, so ideas have to be tested on real radios too.",
+              "<em>Working across tools.</em> I move between ray-traced simulation in Sionna, channel emulators and software radios, and have to keep all three describing the same scene."
             ] }
           ],
           links: []
@@ -297,14 +297,14 @@ window.SITE = {
       ],
       /* Replace with the real citations once they're public. */
       publications: [
-        "Co-author. Digital-twin reinforcement learning for covert wireless communication. <em>Submitted to IEEE MILCOM</em>, 2026.",
-        "Conference presentation (live demonstration). UT Austin and InterDigital, <em>6G@UT demo</em>: AI-native closed-loop CSI feedback on a hardware testbed. <em>Brooklyn 6G Summit</em>, 2026."
+        "Digital-twin reinforcement learning for covert wireless communication (co-author). <em>Submitted to IEEE MILCOM</em>, 2026.",
+        "<em>6G@UT demo</em>: AI-native closed-loop CSI feedback on a hardware testbed (live demo and presentation, with InterDigital). <em>Brooklyn 6G Summit</em>, 2026."
       ]
     },
 
     /* --------------------------------------------------------------- projects */
     projects: {
-      intro: "Five projects, from logic gates to GPUs, each with a short breakdown of what it is, how it works, and what came out of it; then a page of smaller projects and hackathons.",
+      intro: "Five main projects, from logic gates to GPUs. Each page covers what I built, how it works and how it turned out. The last page has a few smaller projects and hackathons.",
       pages: [
         {
           id: "wavesim",
@@ -312,36 +312,36 @@ window.SITE = {
           title: "WaveSim: A GPU-Accelerated 3D Acoustic Wave Simulator",
           meta: "C++17, CUDA, Python · ECE 379K team project · Sep. – Dec. 2026",
           abstract:
-            "WaveSim simulates sound spreading through a closed 3D room: pulses expand, reflect off the walls and interfere. The same physics runs four ways (a serial CPU reference, a multithreaded CPU version, CUDA on an NVIDIA A100, and a hybrid in which the CPU and GPU each own part of the room) so we could measure exactly how much parallel hardware buys, and prove every version gives the same answer. I worked across all of it, mainly the CPU and GPU code.",
+            "WaveSim simulates sound spreading through a closed 3D room, where pulses expand, bounce off the walls and interfere with each other. We ran the same physics four ways: on one CPU core, on many CPU threads, on an NVIDIA A100 with CUDA, and on a hybrid where the CPU and GPU each handle part of the room. That let us measure how much the parallel hardware really helps and check that every version gives the same answer. I worked on all of it, mainly the CPU and GPU code.",
           key: [
-            ["35×", "faster than one CPU core, end to end, at 256³"],
-            ["5.4×", "faster end to end at 128³ (target: 5×)"],
+            ["35×", "faster than one CPU core overall, at 256³"],
+            ["5.4×", "faster overall at 128³ (target: 5×)"],
             ["87×", "faster inside the simulation loop at 128³"],
             ["2.6 × 10⁻⁶", "maximum relative error against the CPU"]
           ],
           body: [
-            { anim: "wave3d", caption: "A 44³ version of the WaveSim update running live in your browser: pressure on three orthogonal slices through the room, positive in one color and negative in the other. Pulses expand, reflect off the rigid walls and interfere. Drag to turn the box; click to fire a new pulse." },
+            { anim: "wave3d", caption: "A small 44³ version of WaveSim running live in your browser. The three slices show pressure inside the room, with positive in one color and negative in the other. Drag to turn the box, or click to send out a new pulse." },
             { h: "The physics" },
-            { p: "Pressure obeys the wave equation. Finite-difference time-domain (FDTD) leapfrog stepping with a 7-point Laplacian gives one update per cell per step:" },
+            { p: "Sound pressure follows the wave equation. We solve it with the finite-difference time-domain (FDTD) method, using leapfrog time steps and a 7-point Laplacian. Each cell gets one update per step:" },
             { eq: "<i>p</i><span class=ss><span><i>n</i>+1</span><span><i>ijk</i></span></span> = 2<i>p</i><span class=ss><span><i>n</i></span><span><i>ijk</i></span></span> − <i>p</i><span class=ss><span><i>n</i>−1</span><span><i>ijk</i></span></span> + <i>C</i><sup>2</sup> Δ<sub><i>h</i></sub><i>p</i><span class=ss><span><i>n</i></span><span><i>ijk</i></span></span>,&emsp; <i>C</i> = <i>c</i>Δ<i>t</i>/Δ<i>x</i> = 0.5" },
-            { p: "The first two terms keep each cell moving the way it was going; the Laplacian pulls it toward its six neighbors. The scheme is stable only for <i>C</i> ≤ 1/√3 ≈ 0.577 in 3D; a test runs it at 0.6 and watches the checkerboard mode blow up. Our benchmark is 128³ = 2.1 million cells for 1,000 steps: 2.1 billion updates, with a 2&thinsp;kHz Ricker pulse as the source." },
+            { p: "The first two terms keep each cell moving the way it was already going, and the Laplacian pulls it toward its six neighbors. In 3D this is only stable when <i>C</i> ≤ 1/√3 ≈ 0.577, so one of our tests runs it at 0.6 and checks that it blows up in a checkerboard pattern. Our benchmark is 128³ (2.1 million cells) for 1,000 steps, or 2.1 billion updates, with a 2&thinsp;kHz Ricker pulse as the source." },
             { live: true },
 
-            { h: "Four backends, one kernel" },
+            { h: "Four versions, one kernel" },
             { list: [
-              "<em>Shared physics.</em> The update, source and indexing live in one header compiled as <code>__host__ __device__</code>, so the CPU and GPU cannot disagree on the formula; neighbors are summed in a fixed order so both round alike.",
-              "<em>Serial CPU reference.</em> x-fastest layout, k→j→i loops for sequential memory access, three buffers rotated by pointer swap. About 0.75 billion cell updates per second on one core: the answer key every other backend is checked against.",
-              "<em>CUDA.</em> One thread per cell in 32×4×4 blocks, so each warp reads 32 consecutive floats in one coalesced load. Fields stay on the GPU for the whole run, and stream ordering replaces per-step synchronization.",
-              "<em>Hybrid CPU–GPU.</em> The room is split along z; each slab keeps one ghost plane per side, and the CPU and GPU step concurrently and swap one boundary plane each way per step. Built against an abstract slab, the split runs with two CPU slabs and must equal the serial solver bit for bit, which tested the decomposition before any GPU time.",
-              "<em>Tooling.</em> A test suite (zero field, symmetry, stability, reference values, split equivalence), a Slurm results pipeline for TACC’s Lonestar6, and a live browser view of the real C++ solver."
+              "<em>Shared physics.</em> The update, source and indexing code live in one header compiled as <code>__host__ __device__</code>, so the CPU and GPU always use the same formula. Neighbors are added in a fixed order so both round the same way.",
+              "<em>Serial CPU.</em> The loops run k→j→i over an x-fastest layout, so memory is read in order, and three buffers rotate by swapping pointers. It does about 0.75 billion cell updates per second on one core, and every other version is checked against it.",
+              "<em>CUDA.</em> Each cell gets one thread, in 32×4×4 blocks, so each warp reads 32 floats in a row with one coalesced load. The fields stay on the GPU for the whole run, and stream ordering means we don’t have to synchronize at every step.",
+              "<em>Hybrid CPU–GPU.</em> We split the room along z. Each side keeps one extra “ghost” plane at the split, and the CPU and GPU step at the same time and swap one boundary plane each way per step. We could also run the split with two CPU halves, which had to match the serial solver bit for bit. That let us test it before using any GPU time.",
+              "<em>Tools.</em> We wrote a test suite (zero field, symmetry, stability, reference values and split equivalence), a Slurm pipeline for collecting results on TACC’s Lonestar6, and a live browser view of the real C++ solver."
             ] },
             { figs: [
-              { src: "assets/img/wavesim-1.jpg", caption: "One pulse after reflecting off the walls (z-slice of the 3D field).", ratio: "1/1" },
+              { src: "assets/img/wavesim-1.jpg", caption: "One pulse after bouncing off the walls (a z-slice of the 3D field).", ratio: "1/1" },
               { src: "assets/img/wavesim-2.jpg", caption: "Two pulses interfering.", ratio: "1/1" },
-              { src: "assets/img/wavesim-3.jpg", caption: "Above the CFL limit: the checkerboard instability.", ratio: "1/1" }
+              { src: "assets/img/wavesim-3.jpg", caption: "Above the stability limit, the checkerboard pattern takes over.", ratio: "1/1" }
             ] },
 
-            { h: "Mapping onto the A100" },
+            { h: "Fitting it to the A100" },
             { table: {
               caption: "The CUDA solver at 128³",
               head: ["Design choice", "Why"],
@@ -353,17 +353,17 @@ window.SITE = {
                 ["Shared <code>update_cell()</code>", "the CPU and GPU compile the same formula and sum neighbors in the same order"]
               ]
             }, wrap: true },
-            { p: "The kernel does about 11 floating-point operations for every 12 bytes it moves, roughly 0.9 flops per byte against the 12.5 the A100 needs to be compute-bound, so it is limited by memory bandwidth. Nsight Compute agreed: memory throughput at 63% of peak against 53% for the SMs, about 600&thinsp;GB/s from DRAM, a 59% L2 hit rate and 78% achieved occupancy." },
-            { h: "The hybrid step" },
+            { p: "The kernel does about 11 floating-point operations for every 12 bytes it moves, or roughly 0.9 flops per byte. The A100 would need 12.5 to be limited by compute, so this code is limited by memory bandwidth. Nsight Compute agreed: memory throughput was at 63% of peak against 53% for the SMs, with about 600&thinsp;GB/s from DRAM, a 59% L2 hit rate and 78% achieved occupancy." },
+            { h: "One step of the hybrid" },
             { list: [
-              "Launch the GPU’s slab asynchronously.",
-              "Meanwhile the CPU updates its own slab, the bottom <i>N</i> layers.",
-              "Wait for the GPU, then swap one boundary plane each way (64&thinsp;KB at 128³) into the other side’s ghost layer."
+              "Start the GPU on its part of the room.",
+              "While it runs, the CPU updates its own part, the bottom <i>N</i> layers.",
+              "Wait for the GPU, then copy one boundary plane each way (64&thinsp;KB at 128³) into the other side’s ghost layer."
             ] },
-            { p: "Only the current field’s ghosts need refreshing, because the update reads neighbors only from “now” and reads “prev” only at the cell itself." },
+            { p: "Only the current field’s ghost planes need refreshing. The update reads neighbors only from “now”, and reads “prev” only at the cell itself." },
             { h: "Results" },
             { chart: {
-              caption: "End-to-end A100 speedup over one EPYC core, by grid size (1,000 steps, setup included)",
+              caption: "Overall A100 speedup over one EPYC core, by grid size (1,000 steps, including setup)",
               unit: "×",
               ref: 1,
               data: [["64³", 0.68], ["128³", 5.38], ["192³", 16.21], ["256³", 34.88]]
@@ -394,7 +394,7 @@ window.SITE = {
               unit: "×",
               data: [["1", 0.87], ["2", 1.72], ["4", 3.4], ["8", 6.48], ["16", 11.2], ["32", 16.48]]
             } },
-            { p: "Both proposal targets were met. The interesting part is where the time went: CUDA start-up was 93% of the GPU’s 526&thinsp;ms at 128³, so a 64³ grid actually ran faster on the CPU while 256³ won by 35×, a textbook case of Amdahl’s law. The hybrid was correct, and Nsight Systems showed the CPU and GPU overlapping 99.6% of the time, but one CPU core simply cannot keep pace with the A100, so GPU-only remained the fast path. Moving from 8×8×8 to 32×4×4 blocks cut stepping time 29% through better coalescing, even though occupancy fell slightly. The threaded CPU stopped scaling near 32 workers because the per-step barrier grew to a third of each worker’s time." }
+            { p: "We met both targets from our proposal. The interesting part was where the time went. At 128³, starting up CUDA took 93% of the GPU’s 526&thinsp;ms. That’s why a 64³ grid ran faster on the CPU while a 256³ grid was 35× faster on the GPU, a textbook case of Amdahl’s law. The hybrid gave correct results, and Nsight Systems showed the CPU and GPU overlapping 99.6% of the time. But one CPU core can’t keep up with an A100, so GPU-only stayed the fastest. Switching from 8×8×8 to 32×4×4 blocks cut stepping time by 29% through better coalescing, even though occupancy dropped slightly. The threaded CPU version stopped scaling near 32 threads, because waiting at the end of each step grew to a third of each thread’s time." }
           ],
           links: [["Source code", "https://github.com/ecflorui/wavesim"]]
         },
@@ -404,26 +404,26 @@ window.SITE = {
           title: "An ARM SoC with a Custom TinyML Accelerator",
           meta: "Verilog, VCS, Design Compiler, Innovus · ECE 460R, individual · Oct. – Nov. 2026",
           abstract:
-            "A small system-on-chip, taken from RTL to a routed layout: I designed a dot-product accelerator for neural-network layers, then the bus and clocking needed to attach it to a provided ARM-2 processor that runs on two-phase clocks and has no wait or interrupt pin.",
+            "A small system-on-chip that I took from RTL to a routed layout. I designed a dot-product accelerator for neural-network layers, then the bus and clocking needed to connect it to an ARM-2 processor we were given. That processor runs on two-phase clocks and has no wait or interrupt pin, which made connecting it the hard part.",
           body: [
-            { figs: [{ src: "assets/img/soc-arch.jpg", caption: "System architecture. Gray blocks were provided; the colored blocks are my design, and the dashed teal box is what was synthesized and placed-and-routed.", wide: true, plate: true }] },
+            { figs: [{ src: "assets/img/soc-arch.jpg", caption: "System architecture. The gray blocks were provided and the colored ones are my design. I synthesized and placed-and-routed everything inside the dashed teal box.", wide: true, plate: true }] },
             { h: "The accelerator" },
-            { p: "Software pushes 32-bit words, each packing four signed bytes, into activation and weight FIFOs, writes a command with the vector length, then reads back a 32-bit result. Five memory-mapped registers sit at 0x10000–0x10004." },
+            { p: "Software writes 32-bit words, each holding four signed bytes, into the activation and weight FIFOs. It then writes a command with the vector length and reads back a 32-bit result. It does all of this through five memory-mapped registers at 0x10000–0x10004." },
             { list: [
-              "Three 4-entry × 32-bit circular FIFOs (activations, weights, results) with synchronous resets, since the 45&thinsp;nm library has no asynchronous-reset flops.",
-              "A four-lane signed 8×8 multiply-accumulate unit: four products feed an adder tree into a 32-bit accumulator, one word pair per cycle.",
-              "A control FSM (IDLE → LOAD → COMPUTE → DONE) with a one-deep pending-command buffer, so a new command can arrive while one is running."
+              "Three circular FIFOs (activations, weights and results), each 4 entries × 32 bits. They use synchronous resets because the 45&thinsp;nm library has no flops with asynchronous reset.",
+              "A four-lane signed 8×8 multiply-accumulate unit. Four products go through an adder tree into a 32-bit accumulator, one pair of words per cycle.",
+              "A control state machine (IDLE → LOAD → COMPUTE → DONE) that can hold one pending command, so a new one can arrive while another is running."
             ] },
             { h: "Integration" },
-            { p: "The central problem: one ARM cycle is four system clocks and the processor holds each bus access for all four, but the accelerator acts on every clock edge, and the ARM cannot be told to wait. Three pieces of the design bridge that gap." },
+            { p: "The hard part was timing. One ARM cycle takes four system clocks, and the processor holds each bus access for all four. The accelerator acts on every clock edge, and there’s no way to tell the ARM to wait. Three parts of the design solve this." },
             { list: [
-              "<em>Wishbone master and slave.</em> The master turns the ARM bus into Wishbone transactions; the slave decodes address bit 16 to route each access to instruction memory or the accelerator, and a <code>sent</code> flag makes each four-clock access produce exactly one accelerator transfer instead of four.",
-              "<em>Clock management unit.</em> A 2-bit counter generates registered, glitch-free, non-overlapping phase clocks and sequences reset so the latch-based core sees clock pulses while held in reset. When a FIFO is full, it holds the counter where no phase pulses, freezing the CPU mid-instruction while the accelerator keeps running.",
-              "<em>Read-data hold register.</em> My own two-result test exposed a race: the result FIFO popped at the select edge, so the output changed before the slower processor sampled it. A register now captures the value and holds it for the rest of the access."
+              "<em>Wishbone master and slave.</em> The master turns ARM bus accesses into Wishbone transactions. The slave uses address bit 16 to send each one to instruction memory or the accelerator. A <code>sent</code> flag makes sure each four-clock access causes one accelerator transfer instead of four.",
+              "<em>Clock management unit.</em> A 2-bit counter generates glitch-free, non-overlapping clock phases. It also handles reset, so the latch-based core still sees clock pulses while it’s held in reset. When a FIFO is full, it stops the counter between pulses. That freezes the CPU mid-instruction while the accelerator keeps running.",
+              "<em>Read-data hold register.</em> A test I wrote with two results exposed a race. The result FIFO moved on as soon as it was selected, so its output changed before the slower processor could read it. A register now captures the value and holds it for the rest of the access."
             ] },
-            { figs: [{ src: "assets/img/soc-wave.jpg", caption: "Full-system simulation in DVE: the ARM program pushes data, issues commands and reads the result, ending with R0 = 0x3F4C.", wide: true }] },
-            { h: "Verification and implementation" },
-            { p: "Beyond the two provided testbenches I wrote ARM assembly programs: a two-command test with an empty-status read, and a stall test that fills a FIFO to show the clock-gated freeze. They caught four real design bugs, each fixed with waveform debugging. I then synthesized the SoC in Design Compiler under three constraint sets and placed and routed it in Innovus (floorplan, power ring, placement, NanoRoute)." },
+            { figs: [{ src: "assets/img/soc-wave.jpg", caption: "Full-system simulation in DVE. The ARM program sends data, issues commands and reads the result, ending with R0 = 0x3F4C.", wide: true }] },
+            { h: "Testing and layout" },
+            { p: "Besides the two testbenches we were given, I wrote my own ARM assembly programs: a two-command test that reads the status when empty, and a stall test that fills a FIFO to show the CPU freezing. They caught four real design bugs, which I tracked down from the waveforms and fixed. I then synthesized the SoC in Design Compiler under three sets of constraints and placed and routed it in Innovus (floorplan, power ring, placement, NanoRoute)." },
             { table: {
               caption: "Synthesis of the full SoC hardware, 45&thinsp;nm",
               head: ["Run", "Clock", "Area", "Critical path", "Slack"],
@@ -433,9 +433,9 @@ window.SITE = {
                 ["Timing-optimized", "3 ns", "16,475", "2.94 ns", "0.00 ns (met)"]
               ]
             } },
-            { p: "Timing closed at 3&thinsp;ns (about 333&thinsp;MHz) for 12% more area. The bus and clock logic add about 1,400 area units but never sit on the critical path, which stays in the MAC’s multipliers and adder tree; pipelining it is the next step." },
+            { p: "The design met timing at 3&thinsp;ns (about 333&thinsp;MHz), using 12% more area. The bus and clock logic add about 1,400 area units but are never on the critical path. That path runs through the MAC’s multipliers and adder tree, so pipelining the MAC would be the next step." },
             { figs: [{ src: "assets/img/soc-layout.jpg", caption: "Routed layout of the SoC in Cadence Innovus.", ratio: "1026/890" }] },
-            { p: "<em>Note.</em> The ARM core, memory model and two testbenches were provided by the course; course rules keep the source private." }
+            { p: "<em>Note.</em> The course provided the ARM core, memory model and two testbenches, and its rules don’t allow me to share the source code." }
           ],
           links: []
         },
@@ -445,9 +445,9 @@ window.SITE = {
           title: "An 8-bit CPU from Logic Gates",
           meta: "Logisim · personal project · May – Jul. 2025",
           abstract:
-            "An 8-bit computer designed in Logisim from the bottom up, with its own instruction set and assembly language, worked out one abstraction layer at a time from latches to a stored-program design.",
+            "An 8-bit computer I designed in Logisim from the bottom up, with its own instruction set and assembly language. I worked through it one layer at a time, from latches up to a design that keeps its program in memory.",
           body: [
-            { h: "Built from the bottom up" },
+            { h: "From the bottom up" },
             { table: {
               caption: "Circuit hierarchy, lowest level first",
               head: ["Level", "Circuits"],
@@ -460,13 +460,13 @@ window.SITE = {
                 ["System", "shared 8-bit bus with accumulator, temp and instruction registers"]
               ]
             }, wrap: true },
-            { h: "How it is designed to run" },
+            { h: "How it’s designed to run" },
             { list: [
-              "A stepper divides each instruction into fetch and execute steps. On each step the decoder enables exactly one register onto the shared bus and latches one or more registers off it.",
-              "The instruction register’s opcode selects ALU operations, loads and stores, and jumps; comparison flags drive conditional branches, enough to write loops in the custom assembly language.",
-              "Programs are meant to be entered into RAM and stepped clock by clock, with the bus, registers and flags visible at every step."
+              "A stepper splits each instruction into fetch and execute steps. On each step, the decoder lets exactly one register drive the shared bus, and one or more others load from it.",
+              "The opcode in the instruction register selects ALU operations, loads and stores, and jumps. Comparison flags control conditional branches, which is enough to write loops in the assembly language.",
+              "Programs are meant to be loaded into RAM and stepped one clock at a time, with the bus, registers and flags visible at every step."
             ] },
-            { anim: "cpu8", caption: "The datapath, running one instruction. Each stepper step enables one part onto the shared bus and sets another from it: two fetch steps bring the instruction into IR, the decoder picks the operation, and the execute steps bring the operand into TMP and add it to the accumulator, setting the flags. Values are illustrative; the cycle repeats with a new operand." }
+            { anim: "cpu8", caption: "The datapath running one instruction. At each step, one part drives the shared bus and another loads from it. Two fetch steps bring the instruction into IR, and the decoder picks the operation. The execute steps then load the operand into TMP, add it to the accumulator and set the flags. The values are only examples, and each cycle uses a new operand." }
           ],
           links: [["Source (Logisim files)", "https://github.com/ecflorui/computerSim"]]
         },
@@ -476,18 +476,18 @@ window.SITE = {
           title: "TI-Tanks: A Two-Player Game on a Microcontroller and Custom PCB",
           meta: "C++, ARM assembly, KiCad · ECE 319H, with a partner · Mar. – May 2025",
           abstract:
-            "A top-down two-player tank battle on the TI MSPM0G3507 (Arm Cortex-M0+) with a color LCD, analog controls and sound, assembled on a custom PCB we designed in KiCad.",
+            "A top-down tank battle for two players, running on a TI MSPM0G3507 (Arm Cortex-M0+) with a color LCD, analog controls and sound. We put it together on a custom PCB we designed in KiCad.",
           body: [
             { h: "Gameplay" },
-            { p: "Each player turns their tank with a slide potentiometer and has three buttons: drive, fire and power-up. Bullets ricochet off walls without losing speed and hurt anyone they hit, including the shooter. Players can dash to dodge. Each tank charges a random power-up (a speed boost, a shield, or double-speed bullets) every few seconds; once triggered it lasts about ten seconds. The game has ten maps, 1–7 hit points per player, start and end menus, and four languages: English, Spanish, Portuguese and French." },
-            { figs: [{ src: "assets/img/tanks-sprites.png", caption: "Game sprites, drawn as 16-bit bitmaps: a tank, the bullet, shield and speed power-up icons, a heart and a bullet.", wide: true, ratio: "920/208", pixel: true }] },
+            { p: "Each player steers with a slide potentiometer and has three buttons: drive, fire and power-up. Bullets bounce off walls without slowing down and hurt anyone they hit, including whoever fired them. You can dash to dodge. Every few seconds each tank charges a random power-up (a speed boost, a shield or double-speed bullets), which lasts about ten seconds once you use it. There are ten maps, 1–7 hit points per player, start and end menus, and four languages: English, Spanish, Portuguese and French." },
+            { figs: [{ src: "assets/img/tanks-sprites.png", caption: "The game’s sprites, drawn as 16-bit bitmaps: a tank, the bullet, shield and speed power-up icons, a heart and a bullet.", wide: true, ratio: "920/208", pixel: true }] },
             { h: "Hardware and firmware" },
             { list: [
-              "<em>Display.</em> An ST7735R 160×128 color LCD driven over SPI.",
-              "<em>Input.</em> The ADC samples each slide pot for rotation; buttons are read as GPIO switches.",
-              "<em>Sound.</em> Effects for firing, hits and power-up availability, played through the internal 12-bit DAC from a SysTick interrupt.",
-              "<em>Timing.</em> A 30&thinsp;Hz TimerG12 interrupt runs the game engine (movement, bullets, collisions) while the main loop redraws the screen. A finite-state machine moves between menu, play and end screens.",
-              "<em>PCB.</em> A two-layer board in KiCad that carries the microcontroller LaunchPad, LCD, both control sets, the audio path and power-up indicator LEDs."
+              "<em>Display.</em> An ST7735R 160×128 color LCD, driven over SPI.",
+              "<em>Input.</em> The ADC reads each slide pot for steering, and the buttons are GPIO switches.",
+              "<em>Sound.</em> Effects for firing, hits and ready power-ups play through the internal 12-bit DAC from a SysTick interrupt.",
+              "<em>Timing.</em> A 30&thinsp;Hz TimerG12 interrupt runs the game (movement, bullets and collisions) while the main loop redraws the screen. A state machine moves between the menu, game and end screens.",
+              "<em>PCB.</em> A two-layer KiCad board that holds the microcontroller LaunchPad, LCD, both sets of controls, the audio circuit and the power-up LEDs."
             ] },
             { figs: [
               { src: "assets/img/tanks-pcb.jpg", caption: "Top side of the custom PCB, rendered from our Gerber files.", ratio: "1100/1159" },
@@ -502,28 +502,28 @@ window.SITE = {
           title: "An ESP32 Robot: First Place, IEEE RAS Robotathon 2024",
           meta: "C++, ESP-IDF, Arduino core · team project · Aug. – Nov. 2024",
           abstract:
-            "A gamepad-driven ESP32 robot with three autonomous modes. Our team, Kinsolving Problems, built it for UT IEEE RAS’s semester-long Robotathon and took first place.",
+            "An ESP32 robot you drive with a gamepad, with three autonomous modes. Our team, Kinsolving Problems, built it for Robotathon, a semester-long competition run by UT’s IEEE RAS, and took first place.",
           body: [
             { h: "System" },
             { list: [
-              "<em>Controller.</em> An ESP32 running ESP-IDF with the Arduino core, paired to a Bluetooth gamepad through Bluepad32. Face buttons switch modes and LEDs and a buzzer report state.",
-              "<em>Drive.</em> Two DC motors on a dual H-bridge driver with PWM speed control, plus a servo-driven mechanism on the shoulder buttons.",
-              "<em>Sensing.</em> An APDS-9960 color sensor over I²C, a QTR reflectance array for line following, and two Sharp IR distance sensors for walls."
+              "<em>Controller.</em> An ESP32 running ESP-IDF with the Arduino core, paired with a Bluetooth gamepad through Bluepad32. The face buttons switch modes, and LEDs and a buzzer show what it’s doing.",
+              "<em>Drive.</em> Two DC motors on a dual H-bridge driver with PWM speed control, plus a servo mechanism on the shoulder buttons.",
+              "<em>Sensors.</em> An APDS-9960 color sensor over I²C, a QTR reflectance array for following lines, and two Sharp IR distance sensors for walls."
             ] },
             { h: "Modes" },
             { table: {
               caption: "Operating modes",
               head: ["Mode", "How it works"],
               rows: [
-                ["Manual", "Arcade drive: the joystick’s x and y axes are mixed into left and right motor speeds."],
-                ["Color search", "Samples the starting floor color, drives until it sees a different color, then searches until it finds the original color again (sum of absolute RGB differences, against a threshold)."],
-                ["Line following", "Calibrated reflectance readings steer the robot; when the outer sensors see black it commits to a sharp turn until the center sensor reacquires the line."],
-                ["Wall following", "Keeps the robot centered between walls using the two IR distances, and backs up and pivots into openings to work through the maze."]
+                ["Manual", "Arcade drive: the joystick’s x and y set the left and right motor speeds."],
+                ["Color search", "Reads the floor color where it starts, drives until it sees a different one, then searches until it finds the first color again (by comparing RGB differences against a threshold)."],
+                ["Line following", "Steers using calibrated reflectance readings. When the outer sensors see black, it makes a sharp turn until the center sensor finds the line again."],
+                ["Wall following", "Uses the two IR distances to stay centered between walls, and backs up and turns into openings to get through the maze."]
               ]
             }, wrap: true },
             { figs: [
-              { src: "assets/img/robot.jpg", caption: "The robot: laser-cut wood chassis, 3D-printed intake, IR distance sensors up front, and the ESP32 and motor driver under a breadboard harness." },
-              { src: "https://www.youtube.com/watch?v=dDdF2ivEGGc", type: "embed", caption: "Robotathon 2024 competition footage (opens YouTube).", ratio: "1280/964", poster: "assets/img/robot.jpg" }
+              { src: "assets/img/robot.jpg", caption: "The robot, with a laser-cut wood chassis, a 3D-printed intake, IR distance sensors in front, and the ESP32 and motor driver under the breadboard wiring." },
+              { src: "https://www.youtube.com/watch?v=dDdF2ivEGGc", type: "embed", caption: "Footage from the Robotathon 2024 competition (opens YouTube).", ratio: "1280/964", poster: "assets/img/robot.jpg" }
             ] }
           ],
           links: [["Source code", "https://github.com/cjvb/kinscookers"], ["Competition video", "https://www.youtube.com/watch?v=dDdF2ivEGGc"]]
@@ -534,15 +534,15 @@ window.SITE = {
           title: "Smaller Projects and Hackathons",
           meta: "C++, Python, TypeScript · 2024 – 2025",
           abstract:
-            "Three shorter projects: one of the first full programs I wrote, and two hackathon builds with friends. Each is a quick sketch of what it does and how it was made.",
+            "Three shorter projects: one of the first full programs I built, and two hackathon projects I made with friends.",
           body: [
             { h: "Fish n’ Ships: generating a world" },
-            { p: "One of the first full projects I built, as the spring practicum for Advanced Computer Science at LASA, with a partner. The goal was a game set on an ocean of islands, so the first job was generating the world. We tried two methods in C++ with SFML. A <em>cellular automaton</em> starts from random noise and smooths it into coastlines: an empty cell becomes land when at least six of its eight neighbors are land, and land erodes to water when three or fewer are. <em>Perlin noise</em>, summed over seven octaves, gives smoother, more natural terrain, which we cut at fixed heights into ocean, beach, land and mountain." },
-            { anim: "fish", caption: "Both generators re-run live in your browser on the project’s 100 × 60 grid: random seed, five automaton generations, then a fresh Perlin map. The ships and fish are a sketch of the game the world was built for. Each cycle uses a new seed." },
-            { h: "RecipEase: recipes from what is in your kitchen" },
-            { p: "My first hackathon, HackTX 2024, with a team of four in 25 hours. You sign in, pick the ingredients you have, your dietary restrictions and a cuisine, and RecipEase suggests recipes, each with step-by-step instructions and nutrition information. A pantry remembers your ingredients between visits. Built in Python with Streamlit for the interface and sign-in, Groq’s LLM API to generate the recipes, and SQLite for users and history; we also started a TensorFlow model for adding pantry items from a photo." },
+            { p: "This was one of the first full projects I did, built with a partner as the spring practicum for Advanced Computer Science at LASA. We wanted to make a game set on an ocean full of islands, so the first job was generating the world. We tried two methods in C++ with SFML. A <em>cellular automaton</em> starts from random noise and smooths it into coastlines: an empty cell becomes land when at least six of its eight neighbors are land, and land turns to water when three or fewer are. <em>Perlin noise</em>, added up over seven octaves, gives smoother, more natural terrain, which we split by height into ocean, beach, land and mountain." },
+            { anim: "fish", caption: "Both methods running live in your browser on the project’s 100 × 60 grid: a random start, five automaton steps, then a new Perlin map. The ships and fish are a sketch of the game we had in mind. Every cycle makes a new world." },
+            { h: "RecipEase: recipes from what’s in your kitchen" },
+            { p: "My first hackathon was HackTX 2024, where four of us built this in 25 hours. You sign in, pick the ingredients you have, any dietary restrictions and a cuisine, and RecipEase suggests recipes with step-by-step instructions and nutrition information. It remembers your pantry between visits. We used Python with Streamlit for the interface and sign-in, Groq’s LLM API to write the recipes, and SQLite for users and history. We also started a TensorFlow model for adding pantry items from a photo." },
             { h: "WaveWeaver: an AI DJ in the browser" },
-            { p: "A web audio mixer built at RecordHacks with a team of four. Upload a song and Demucs, a deep-learning model, separates it into stems (vocals, drums, bass and the rest); WaveWeaver then shows them as a multitrack waveform you can shift in time, loop, and mix with volume envelopes. The front end is Next.js and TypeScript with wavesurfer-multitrack, and a Node.js / Express back end runs the separation jobs. The hard parts were keeping separated stems in sync during playback and keeping large audio files responsive in the browser." },
+            { p: "A web audio mixer that four of us built at RecordHacks. You upload a song, and a deep-learning model called Demucs splits it into stems (vocals, drums, bass and the rest). WaveWeaver shows them as a multitrack waveform where you can shift, loop and mix them with volume envelopes. The front end uses Next.js, TypeScript and wavesurfer-multitrack, and a Node.js / Express back end runs the separation. The hard parts were keeping the stems in sync during playback and keeping the browser responsive with large audio files." },
             { figs: [
               { src: "https://www.youtube.com/watch?v=eCUqaLGWe8o", type: "embed", caption: "RecipEase demo (opens YouTube).", ratio: "16/9", poster: "https://i.ytimg.com/vi/eCUqaLGWe8o/hqdefault.jpg" },
               { src: "https://www.youtube.com/watch?v=V9JlmdZsntE", type: "embed", caption: "WaveWeaver demo (opens YouTube).", ratio: "16/9", poster: "https://i.ytimg.com/vi/V9JlmdZsntE/hqdefault.jpg" }
