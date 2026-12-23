@@ -19,7 +19,7 @@ const THEMES = {
 
 let renderer, scene, camera, root, float, pmrem, env, ground, keyL, hemi;
 let bodyMesh, lidMesh, markMesh, markTex, markCanvas;
-const solids = [], wires = [], navLeads = [], hits = [], fns = { hover: [], click: [], frame: [] };
+const solids = [], wires = [], navLeads = [], hits = [], fns = { hover: [], click: [], frame: [], fit: [] };
 let theme = 'ceramic', hoverI = -1, aimI = -1, selI = -1, mobile = false;
 const glow = new Float32Array(6);
 let yaw = 0, pitch = 0, vyaw = 0, dragPitch = 0, mx = 0, my = 0, spin = -.32, spd = 0, flick = 0;
@@ -175,6 +175,8 @@ function fitCamera() {
   camera.position.set(0, d * Math.sin(el), d * Math.cos(el));
   camera.lookAt(0, mobile ? .05 : .25, 0);
   camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();   // lookAt() leaves the view matrix one step behind; labels are placed from it
+  fns.fit.forEach(f => f());
 }
 
 const ray = new T.Raycaster(), ndc = new T.Vector2();

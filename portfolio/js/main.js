@@ -101,7 +101,7 @@ function leads() {
     dots[i].setAttribute('cx', px); dots[i].setAttribute('cy', py);
   });
 }
-if (gl) Chip.on('frame', leads);
+if (gl) { Chip.on('frame', leads); Chip.on('fit', layout); }   // place the labels again whenever the camera is refitted
 addEventListener('resize', layout);
 layout();
 if (document.fonts) document.fonts.ready.then(layout);
