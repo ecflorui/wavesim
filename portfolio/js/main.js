@@ -420,6 +420,14 @@ theme(root.dataset.pkg || 'epoxy', true);
 window.renderPage = render;   // for tools/build-pages.js
 route();
 
+/* visitor counts (Cloudflare Web Analytics, no cookies), on the real site only */
+if (location.hostname === 'singhkrish.com') {
+  const b = document.createElement('script');
+  b.type = 'module'; b.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+  b.dataset.cfBeacon = '{"token": "b823356e6e4646e7a0b6851ef91dc568"}';
+  body.append(b);
+}
+
 let tt;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
 
