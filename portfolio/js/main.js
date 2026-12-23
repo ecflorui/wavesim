@@ -390,7 +390,7 @@ addEventListener('keydown', e => {
   if (current && e.key === 'ArrowRight') step(1);
   if (current && e.key === 'ArrowLeft') step(-1);
 });
-theme(root.dataset.pkg || 'ceramic', true);
+theme(root.dataset.pkg || 'epoxy', true);
 route();
 
 let tt;
